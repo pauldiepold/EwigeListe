@@ -38,7 +38,7 @@ $this->post(route('groups.store'), ['name' => ''])->assertSessionHasErrors('name
 
 ## Komponententests
 
-Vitest mit jsdom und Testing Library. Ein Komponententest entsteht **test-first** in zwei Fällen:
+Vitest mit happy-dom und Testing Library. Ein Komponententest entsteht **test-first** in zwei Fällen:
 
 - neues Verhalten rein im Client, das kein Feature-Test sieht: Dialog- und Formularlogik, lokaler Zustand, Reaktion auf Echtzeit-Updates;
 - ein Bug im Client: erst der Test, der den Bug _rot_ zeigt, dann der Fix.
@@ -65,7 +65,7 @@ Bestehendes, abgenommenes Verhalten bleibt ohne nachgezogene Tests; Layout und S
   ```
 
   `vi.hoisted`, weil `vi.mock` vor alle Imports gehoben wird. Flash aus einer Antwort kommt über `fakeVisits('post', { page: { flash: { … } } })` in `onSuccess`.
-- **jsdom-Lücken** wie `matchMedia` schließt `testing/setup.ts` für alle Tests.
+- **DOM-Lücken** von happy-dom wie `matchMedia` schließt `testing/setup.ts` für alle Tests.
 - **Wayfinder:** Tests importieren die generierten Dateien unter `@/routes/...`; sie entstehen per `npm run build`. Fehlen sie in einem frischen Checkout, zuerst bauen.
 - Fehlt einer der Helfer (`renderWithUi`, `fakeVisits`), ihn beim ersten Bedarf nach dieser Beschreibung anlegen.
 
