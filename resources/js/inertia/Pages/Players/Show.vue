@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import ProfileBadgeCalendar from '@/Components/Players/ProfileBadgeCalendar.vue';
@@ -30,6 +30,8 @@ const tabs = [
 ];
 
 const activeTab = useTabInUrlHash(tabs, 'statistiken', 'Players/Show');
+
+const comparesWithList = ref(false);
 
 function onGroupChange(groupId: number): void {
   router.visit(showPlayer.url({ player: props.player.id, group: groupId }), {
@@ -110,10 +112,18 @@ const { onArchivePageChange, onArchiveSortChange } = useRoundArchiveVisit(
         @change="onGroupChange"
       />
 
+      <USwitch
+        v-if="activeTab === 'statistiken' && listComparison"
+        v-model="comparesWithList"
+        label="Mit der Liste vergleichen"
+      />
+
       <ProfileStatisticsPanel
         v-if="activeTab === 'statistiken'"
         :profile="profile"
         :played-games="playedGames"
+        :list-comparison="comparesWithList ? listComparison : null"
+        :first-name="player.firstName"
         :badges="badges"
         :badge-count="badgeCount"
       />

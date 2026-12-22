@@ -5,6 +5,8 @@ import type { WinLossBalance } from '@/types/players-show';
 defineProps<{
   label: string;
   balance: WinLossBalance;
+  /** Durchschnittliche Gewinnrate der Liste in Prozent. */
+  listAverage?: number | null;
 }>();
 </script>
 
@@ -36,9 +38,15 @@ defineProps<{
         <span
           class="absolute -inset-y-1 left-1/2 border-l-2 border-dashed border-(--ui-text-highlighted)"
         />
+        <span
+          v-if="listAverage != null"
+          class="absolute -inset-y-1.5 w-1 -translate-x-1/2 rounded-full bg-inverted ring-2 ring-(--ui-bg)"
+          :style="{ left: `${listAverage}%` }"
+        />
       </div>
       <div class="flex justify-between gap-4 text-xs text-muted">
         <span>{{ formatNumber(balance.won) }} gewonnen</span>
+        <span v-if="listAverage != null">Schnitt {{ formatPercent(listAverage) }}</span>
         <span>{{ formatNumber(balance.lost) }} verloren</span>
       </div>
     </template>

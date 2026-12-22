@@ -91,6 +91,29 @@ class Profile extends Pivot
         return $this->player->badges()->where('group_id', $this->group_id)->get();
     }
 
+    /**
+     * Was weder Normalspiel noch eigenes Solo ist, war ein Spiel gegen ein fremdes Solo. Fehlspiele
+     * zählen zu den Normalspielen.
+     *
+     * @return array{total: int, won: int, lost: int, winrate: ?float}|null
+     */
+    public function againstSolo(): ?array
+    {
+        if ($this->normalGames === null) {
+            return null;
+        }
+
+        $total = $this->games - $this->normalGames - $this->soli;
+        $won = $this->gamesWon - $this->normalGamesWon - $this->soliWon;
+
+        return [
+            'total' => $total,
+            'won' => $won,
+            'lost' => $this->gamesLost - $this->normalGamesLost - $this->soliLost,
+            'winrate' => $total === 0 ? null : round($won / $total * 100, 1),
+        ];
+    }
+
     public function calculate()
     {
         $groupID = $this->group_id;
