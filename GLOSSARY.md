@@ -14,6 +14,12 @@ _Avoid_: Session, Partie, Abend
 Ein einzelnes Doppelkopf-Spiel innerhalb einer Runde, mit Punkten für die beteiligten Spieler.
 _Avoid_: Partie, Hand
 
+**Normalspiel**:
+Ein Spiel zwei gegen zwei. In der Statistik zählen auch Fehlspiele dazu.
+
+**Fehlspiel**:
+Ein Spiel, in dem jemand falsch bedient oder sich vergeben hat: Diese Person verliert allein gegen die anderen drei. Zählt nicht als Solo.
+
 **Offline-Runde**:
 Eine Runde am echten Tisch, deren Spiele von Hand eingetragen werden.
 

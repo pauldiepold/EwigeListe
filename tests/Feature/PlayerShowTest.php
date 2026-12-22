@@ -242,6 +242,12 @@ class PlayerShowTest extends TestCase
                     'lost' => 10,
                     'winrate' => 73.7,
                 ])
+                ->where('profile.statistics.againstSolo', [
+                    'total' => 0,
+                    'won' => 0,
+                    'lost' => 0,
+                    'winrate' => null,
+                ])
                 ->where('profile.statistics.soli', [
                     'total' => 2,
                     'won' => 2,
@@ -272,6 +278,7 @@ class PlayerShowTest extends TestCase
         $this->get(route('players.show', $player))
             ->assertInertia(fn (Assert $page) => $page
                 ->where('profile.statistics.games.perDay', null)
+                ->where('profile.statistics.againstSolo', null)
                 ->where('profile.statistics.points.perWin', null)
                 ->where('profile.statistics.soli', [
                     'total' => 0,
@@ -283,6 +290,82 @@ class PlayerShowTest extends TestCase
                     'pointsPerSolo' => null,
                 ])
             );
+    }
+
+    #[Test]
+    public function every_game_is_counted_as_normal_against_a_solo_or_as_own_solo(): void
+    {
+        $round = $this->roundOfFour();
+        [$player, $second, $third, $fourth] = $round->players->all();
+        foreach (range(1, 6) as $ignored) {
+            $round->addNewGame([$player->id, $second->id], 2);
+        }
+        $round->addNewGame([$third->id, $fourth->id], 3);
+        $round->addNewGame([$player->id], 4);
+        $round->addNewGame([$second->id], 1);
+        $round->addNewGame([$player->id, $third->id, $fourth->id], 5);
+        $round->addNewGame([$player->id, $second->id, $third->id], 2, misplay: true);
+        $this->ewigeListeProfileOf($player)->calculate();
+
+        $this->get(route('players.show', $player))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('profile.statistics.games.total', 11)
+                ->where('profile.statistics.normalGames.total', 8)
+                ->where('profile.statistics.soli.total', 1)
+                ->where('profile.statistics.againstSolo', ['total' => 2, 'won' => 1, 'lost' => 1, 'winrate' => 50])
+            );
+    }
+
+    #[Test]
+    public function the_points_from_wins_and_losses_add_up_to_the_points_in_the_selected_list(): void
+    {
+        $round = $this->roundOfFour();
+        [$player, $second, $third] = $round->players->all();
+        foreach (range(1, 8) as $ignored) {
+            $round->addNewGame([$player->id, $second->id], 2);
+        }
+        $round->addNewGame([$second->id, $third->id], 5);
+        $round->addNewGame([$player->id], 3);
+        $roundOfAnotherList = $this->roundOfFour(Group::factory()->create(), $player);
+        $roundOfAnotherList->addNewGame([$player->id], 50);
+        $this->ewigeListeProfileOf($player)->calculate();
+
+        $this->get(route('players.show', $player))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('profile.statistics.points.total', 20)
+                ->where('playedGames.pointsFromWins', 25)
+                ->where('playedGames.pointsFromLosses', -5)
+            );
+    }
+
+    #[Test]
+    public function the_recent_results_are_the_last_twenty_games_with_the_newest_at_the_end(): void
+    {
+        $round = $this->roundOfFour();
+        [$player, $second, $third] = $round->players->all();
+        foreach (range(1, 3) as $ignored) {
+            $round->addNewGame([$second->id, $third->id], 1);
+        }
+        foreach (range(1, 19) as $ignored) {
+            $round->addNewGame([$player->id, $second->id], 1);
+        }
+        $round->addNewGame([$second->id, $third->id], 1);
+        $this->ewigeListeProfileOf($player)->calculate();
+
+        $this->get(route('players.show', $player))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('playedGames.recentResults', [...array_fill(0, 19, true), false])
+            );
+    }
+
+    #[Test]
+    public function below_ten_games_the_played_games_are_not_evaluated(): void
+    {
+        $player = $this->memberOfEwigeListe();
+        $this->setProfile($player, ['games' => 9]);
+
+        $this->get(route('players.show', $player))
+            ->assertInertia(fn (Assert $page) => $page->where('playedGames', null));
     }
 
     #[Test]
@@ -467,6 +550,23 @@ class PlayerShowTest extends TestCase
         $profile = $player->profiles()->firstOrFail();
 
         $this->get("/charts/profile/{$profile->id}")->assertNotFound();
+    }
+
+    private function roundOfFour(?Group $list = null, ?Player $first = null): Round
+    {
+        $round = Round::factory()->create();
+        $round->groups()->attach($list ?? Group::EWIGE_LISTE_ID);
+        foreach (range(0, 3) as $index) {
+            $player = $index === 0 && $first !== null ? $first : $this->memberOfEwigeListe();
+            $round->players()->attach($player, ['index' => $index]);
+        }
+
+        return $round->load('players');
+    }
+
+    private function ewigeListeProfileOf(Player $player): Profile
+    {
+        return $player->profiles()->where('group_id', Group::EWIGE_LISTE_ID)->firstOrFail();
     }
 
     private function gameOn(Round $round, Player $player, string $createdAt, int $points): void

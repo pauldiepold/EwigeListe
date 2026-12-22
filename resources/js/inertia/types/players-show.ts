@@ -24,6 +24,8 @@ export type ProfileKeyFigures = {
   };
   games: WinLossBalance & { thisMonth: number; perDay: number | null };
   normalGames: WinLossBalance;
+  /** `null`, solange die Normalspiele nicht berechnet sind. */
+  againstSolo: WinLossBalance | null;
   soli: WinLossBalance & {
     gamesPerSolo: number | null;
     points: number;
@@ -46,6 +48,13 @@ export type ProfileStatistics = {
   opportunityCosts: StatRow[] | null;
 };
 
+/** Direkt aus den Spielen berechnet; `recentResults`: gewonnen oder nicht, das neueste am Ende. */
+export type PlayedGames = {
+  pointsFromWins: number;
+  pointsFromLosses: number;
+  recentResults: boolean[];
+};
+
 export type ProfileChartPayload = GamesChartPayload & {
   dates: string[];
   points: number[];
@@ -62,6 +71,7 @@ export type PlayerShowProps = {
   groupOptions: GroupOption[];
   selectedGroupId: number;
   profile: ProfileStatistics;
+  playedGames: PlayedGames | null;
   badges: BadgeYear[];
   badgeCount: number;
   rounds: PaginatedRoundArchiveRows;

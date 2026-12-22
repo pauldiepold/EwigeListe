@@ -113,6 +113,7 @@ const { onArchivePageChange, onArchiveSortChange } = useRoundArchiveVisit(
       <ProfileStatisticsPanel
         v-if="activeTab === 'statistiken'"
         :profile="profile"
+        :played-games="playedGames"
         :badges="badges"
         :badge-count="badgeCount"
       />

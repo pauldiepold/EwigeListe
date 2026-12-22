@@ -53,6 +53,7 @@ class ProfileStatisticsResource extends JsonResource
      *     points: array{total: int, thisMonth: int, perGame: ?float, perWin: ?float, perLoss: ?float},
      *     games: array{total: int, thisMonth: int, perDay: ?float, won: int, lost: int, winrate: ?float},
      *     normalGames: Balance,
+     *     againstSolo: ?Balance,
      *     soli: array{total: int, won: int, lost: int, winrate: ?float, gamesPerSolo: ?int, points: int, pointsPerSolo: ?float},
      *     records: array<string, Record>,
      *     gamesCreated: array{total: int, rate: ?float}
@@ -82,6 +83,7 @@ class ProfileStatisticsResource extends JsonResource
                 'lost' => (int) $this->normalGamesLost,
                 'winrate' => $this->decimal($this->normalGameWinrate),
             ],
+            'againstSolo' => $this->againstSolo(),
             'soli' => [
                 'total' => (int) $this->soli,
                 'won' => (int) $this->soliWon,
@@ -106,6 +108,29 @@ class ProfileStatisticsResource extends JsonResource
                 'total' => (int) $this->gamesCreated,
                 'rate' => $this->decimal($this->gamesCreateRate),
             ],
+        ];
+    }
+
+    /**
+     * Was weder Normalspiel noch eigenes Solo ist, war ein Spiel gegen ein fremdes Solo. Fehlspiele
+     * zählen zu den Normalspielen.
+     *
+     * @return ?Balance
+     */
+    private function againstSolo(): ?array
+    {
+        if ($this->normalGames === null) {
+            return null;
+        }
+
+        $total = $this->games - $this->normalGames - $this->soli;
+        $won = $this->gamesWon - $this->normalGamesWon - $this->soliWon;
+
+        return [
+            'total' => $total,
+            'won' => $won,
+            'lost' => $this->gamesLost - $this->normalGamesLost - $this->soliLost,
+            'winrate' => $total === 0 ? null : round($won / $total * 100, 1),
         ];
     }
 
