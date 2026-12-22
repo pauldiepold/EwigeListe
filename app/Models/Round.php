@@ -5,7 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Facades\Auth;
@@ -23,7 +22,6 @@ use Illuminate\Support\Facades\DB;
  * @property-read Collection|Game[] $games
  * @property-read int|null $games_count
  * @property-read mixed $path
- * @property-read mixed $players_string
  * @property-read Collection|Group[] $groups
  * @property-read int|null $groups_count
  * @property-read LiveRound|null $liveRound
@@ -68,11 +66,6 @@ class Round extends Model
     public function path()
     {
         return route('rounds.show', ['round' => $this->id]);
-    }
-
-    public function getPlayersStringAttribute()
-    {
-        return Arr::join($this->players->pluck('first_name')->all(), ', ', ' und ');
     }
 
     public function getPathAttribute()

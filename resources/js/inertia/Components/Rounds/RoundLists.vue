@@ -90,7 +90,10 @@ function save(): void {
     <template v-else>
       <ul class="space-y-2 text-center">
         <li v-for="list in selectedLists" :key="list.id">
-          <Link :href="showGroup.url(list.id)" class="font-semibold text-primary hover:underline">
+          <Link
+            :href="showGroup.url(list.id)"
+            class="font-semibold text-highlighted hover:underline"
+          >
             {{ list.name }}
           </Link>
         </li>

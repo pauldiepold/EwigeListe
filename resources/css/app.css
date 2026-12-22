@@ -56,8 +56,10 @@ layer(base);
   --chart-lost: #e0583f;
 }
 
-/* Ab hier passen die Beschriftungen der Navigation in eine Zeile. */
 @theme {
+  --font-heading: Raleway, sans-serif;
+
+  /* Ab hier passen die Beschriftungen der Navigation in eine Zeile. */
   --breakpoint-lg: 1124px;
 }
 
@@ -81,7 +83,9 @@ layer(base);
   h4,
   h5,
   h6 {
-    font-family: Raleway, sans-serif;
+    font-family: var(--font-heading);
+    /* Raleway setzt sonst Mediävalziffern, z. B. in „2026“. */
+    font-variant-numeric: lining-nums;
   }
 }
 

@@ -8,11 +8,11 @@ export type ArchiveSort = {
 export type RoundArchiveRow = {
   id: number;
   path: string;
+  /** Tag des letzten Spiels, `YYYY-MM-DD` */
   date: string;
-  games_count: number;
-  has_live_round: boolean;
-  player_ids: number[];
-  players_label: string;
+  gamesCount: number;
+  isLive: boolean;
+  players: Array<{ id: number; firstName: string }>;
 };
 
 /** Shape of `LengthAwarePaginator::toArray()` (Inertia JSON). */

@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import type { ButtonProps } from '@nuxt/ui';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import ProfileBadgeCalendar from '@/Components/Players/ProfileBadgeCalendar.vue';
 import ProfileCharts from '@/Components/Players/ProfileCharts.vue';
 import ProfileStatisticsPanel from '@/Components/Players/ProfileStatisticsPanel.vue';
 import RoundArchive from '@/Components/Rounds/RoundArchive.vue';
+import ListSelect from '@/Components/Ui/ListSelect.vue';
 import { useRoundArchiveVisit } from '@/composables/useRoundArchiveVisit';
 import { useTabInUrlHash } from '@/composables/useTabInUrlHash';
 import { show as showGroup } from '@/routes/groups';
@@ -20,26 +20,6 @@ const page = usePage();
 const isOwnProfile = computed(() => page.props.auth.player?.id === props.player.id);
 
 const title = computed(() => `Profil von ${props.player.fullName}`);
-
-/** Am Desktop neben dem Titel, darunter unter dem Avatar, weil der Name sonst keinen Platz hat. */
-const accountSettingsButton = computed<ButtonProps | null>(() =>
-  props.player.editableUserId === null
-    ? null
-    : {
-        to: editUser.url(props.player.editableUserId),
-        label: 'Konto-Einstellungen',
-        icon: 'i-lucide-user-cog',
-        color: 'neutral',
-        variant: 'subtle',
-        size: 'sm',
-      },
-);
-
-const headerLinks = computed<ButtonProps[]>(() =>
-  accountSettingsButton.value === null
-    ? []
-    : [{ ...accountSettingsButton.value, class: 'hidden lg:inline-flex' }],
-);
 
 const tabs = [
   { label: 'Statistiken', icon: 'i-lucide-user', value: 'statistiken' },
@@ -67,9 +47,9 @@ const { onArchivePageChange, onArchiveSortChange } = useRoundArchiveVisit(
 <template>
   <Head :title="title" />
 
-  <AppLayout :title="title" :header-links="headerLinks">
-    <div class="mx-auto w-full max-w-5xl space-y-6">
-      <div class="flex flex-col items-center gap-3">
+  <AppLayout>
+    <div class="mx-auto w-full max-w-5xl space-y-4">
+      <header class="flex items-center gap-3.5 sm:gap-5">
         <UModal
           v-if="player.avatarPath && player.avatarFullPath"
           :title="player.fullName"
@@ -77,13 +57,13 @@ const { onArchivePageChange, onArchiveSortChange } = useRoundArchiveVisit(
         >
           <button
             type="button"
-            class="cursor-zoom-in rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            class="shrink-0 cursor-zoom-in rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             aria-label="Profilbild vergrößern"
           >
             <img
               :src="player.avatarPath"
               :alt="player.fullName"
-              class="size-36 rounded-full object-cover sm:size-44"
+              class="size-20 rounded-full object-cover sm:size-28"
             />
           </button>
 
@@ -95,28 +75,40 @@ const { onArchivePageChange, onArchiveSortChange } = useRoundArchiveVisit(
           v-else-if="player.avatarPath"
           :src="player.avatarPath"
           :alt="player.fullName"
-          class="size-36 rounded-full object-cover sm:size-44"
+          class="size-20 shrink-0 rounded-full object-cover sm:size-28"
         />
-        <UAvatar v-else :alt="player.fullName" class="size-36 text-5xl sm:size-44" />
-        <UButton v-if="accountSettingsButton" v-bind="accountSettingsButton" class="lg:hidden" />
-      </div>
+        <UAvatar v-else :alt="player.fullName" class="size-20 shrink-0 text-2xl sm:size-28" />
+
+        <div class="min-w-0 flex-1">
+          <h1 class="text-xl font-bold text-pretty text-highlighted sm:text-2xl">
+            {{ player.fullName }}
+          </h1>
+          <p class="text-sm text-muted">{{ profile.joinedLabel }}</p>
+        </div>
+
+        <!-- Am Handy nur das Icon, sonst bleibt dem Namen kein Platz. -->
+        <UButton
+          v-if="player.editableUserId !== null"
+          :to="editUser.url(player.editableUserId)"
+          color="neutral"
+          variant="subtle"
+          icon="i-lucide-user-cog"
+          class="shrink-0 self-start max-sm:size-11 max-sm:justify-center"
+          aria-label="Konto-Einstellungen"
+        >
+          <span class="max-sm:hidden">Konto-Einstellungen</span>
+        </UButton>
+      </header>
 
       <UTabs v-model="activeTab" :items="tabs" :content="false" class="w-full" />
 
-      <UFormField
+      <ListSelect
         v-if="activeTab !== 'listen'"
-        label="Liste"
+        :selected-id="selectedGroupId"
+        :options="groupOptions"
         :class="{ 'mx-auto max-w-2xl': activeTab === 'abzeichen' }"
-      >
-        <USelect
-          :model-value="selectedGroupId"
-          :items="groupOptions"
-          value-key="id"
-          label-key="name"
-          class="w-full max-w-md"
-          @update:model-value="onGroupChange"
-        />
-      </UFormField>
+        @change="onGroupChange"
+      />
 
       <ProfileStatisticsPanel
         v-if="activeTab === 'statistiken'"
@@ -150,7 +142,10 @@ const { onArchivePageChange, onArchiveSortChange } = useRoundArchiveVisit(
 
       <ul v-else class="space-y-2">
         <li v-for="group in groupOptions" :key="group.id">
-          <Link :href="showGroup.url(group.id)" class="text-primary hover:underline">
+          <Link
+            :href="showGroup.url(group.id)"
+            class="font-medium text-highlighted hover:underline"
+          >
             {{ group.name }}
           </Link>
         </li>

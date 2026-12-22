@@ -4,6 +4,7 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import GamesChart from '@/Components/Groups/GamesChart.vue';
 import GamesChartLoading from '@/Components/Groups/GamesChartLoading.vue';
 import GroupStatisticsTable from '@/Components/Groups/GroupStatisticsTable.vue';
+import RecordsTable from '@/Components/Groups/RecordsTable.vue';
 import CurrentRoundsSection from '@/Components/Home/CurrentRoundsSection.vue';
 import type { HomeProps } from '@/types/home';
 
@@ -18,7 +19,7 @@ defineProps<HomeProps>();
 
     <section class="mb-8">
       <h2 class="mb-4 text-xl font-semibold text-highlighted">Rekorde</h2>
-      <GroupStatisticsTable :rows="group.records" />
+      <RecordsTable :records="group.records" />
     </section>
 
     <section class="mb-8">

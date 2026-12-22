@@ -31,7 +31,7 @@ class RoundArchive
             ->when($player, fn (Builder $query) => $query->whereHas('players', function (Builder $query) use ($player) {
                 $query->where('players.id', '=', $player->id);
             }))
-            ->with(['players', 'liveRound'])
+            ->with('players')
             ->withCount('games');
 
         match ($sort) {

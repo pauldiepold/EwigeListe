@@ -191,7 +191,5 @@ function badgesOfType(type: BadgeType): number {
       </div>
     </template>
     <p v-else class="text-lg text-toned">Statistiken werden ab dem 10. Spiel angezeigt.</p>
-
-    <p class="text-sm text-muted">{{ profile.joinedLabel }}</p>
   </div>
 </template>
