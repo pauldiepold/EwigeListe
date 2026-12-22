@@ -74,7 +74,7 @@ class PlayerShowTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('selectedGroupId', $list->id)
-                ->where('profile.statistics.0.0', ['label' => 'Aktuelle Punktzahl:', 'value' => '77'])
+                ->where('profile.statistics.points.total', 77)
             );
     }
 
@@ -171,7 +171,7 @@ class PlayerShowTest extends TestCase
 
         $this->setProfile($player, ['games' => 10]);
         $this->get(route('players.show', $player))
-            ->assertInertia(fn (Assert $page) => $page->has('profile.statistics', 8));
+            ->assertInertia(fn (Assert $page) => $page->where('profile.statistics.games.total', 10));
     }
 
     #[Test]
@@ -188,7 +188,7 @@ class PlayerShowTest extends TestCase
             'points' => 120,
             'pointsThisMonth' => -6,
             'pointsPerGame' => 3,
-            'pointsPerWin' => 5,
+            'pointsPerWin' => 5.25,
             'pointsPerLose' => -3,
             'normalGames' => 38,
             'normalGamesWon' => 28,
@@ -220,69 +220,68 @@ class PlayerShowTest extends TestCase
         ]);
 
         $this->get(route('players.show', $player))
-            ->assertInertia(fn (Assert $page) => $page->where('profile.statistics', [
-                [
-                    ['label' => 'Aktuelle Punktzahl:', 'value' => '120'],
-                    ['label' => 'Punkte in diesem Monat:', 'value' => '-6'],
-                    ['label' => 'Punkte pro Spiel:', 'value' => '3.00'],
-                    ['label' => 'Punkte pro gewonnenem Spiel:', 'value' => '5.00'],
-                    ['label' => 'Punkte pro verlorenem Spiel:', 'value' => '-3.00'],
-                ],
-                [
-                    ['label' => 'Spiele:', 'value' => '40'],
-                    ['label' => 'Spiele in diesem Monat:', 'value' => '4'],
-                    ['label' => 'Spiele pro Tag:', 'value' => '1.50'],
-                    ['label' => 'Gewonnen / Verloren:', 'value' => '30 / 10'],
-                    ['label' => 'Gewinnrate:', 'value' => '75.0%'],
-                ],
-                [
-                    ['label' => 'Normalspiele:', 'value' => '38'],
-                    ['label' => 'Gewonnen / Verloren:', 'value' => '28 / 10'],
-                    ['label' => 'Normalspiel-Gewinnrate:', 'value' => '73.7%'],
-                ],
-                [
-                    ['label' => 'Soli:', 'value' => '2'],
-                    ['label' => 'Gewonnen / Verloren:', 'value' => '2 / 0'],
-                    ['label' => 'Spiele bis Solo:', 'value' => '20'],
-                    ['label' => 'Solo-Gewinnrate:', 'value' => '100.0%'],
-                    ['label' => 'Punkte durch Soli:', 'value' => '18'],
-                    ['label' => 'Punkte pro Solo:', 'value' => '9.00'],
-                ],
-                [
-                    ['label' => 'Meiste Spiele an einem Tag:', 'value' => '12', 'hint' => '(am 15.1.2023)'],
-                    ['label' => 'Meiste Spiele in einem Monat:', 'value' => '25', 'hint' => '(im Mai 2023)'],
-                ],
-                [
-                    ['label' => 'Höchste Punktzahl:', 'value' => '130', 'hint' => '(am 9.6.2023)'],
-                    ['label' => 'Niedrigste Punktzahl:', 'value' => '0'],
-                ],
-                [
-                    ['label' => 'Längste Sieges-Strähne:', 'value' => '7', 'hint' => '(3.2 - 5.3.2023)'],
-                    ['label' => 'Längste Pech-Strähne:', 'value' => '3', 'hint' => '(am 7.4.2023)'],
-                ],
-                [
-                    ['label' => 'Eingetragene Spiele:', 'value' => '11'],
-                    [
-                        'label' => 'Anteil eingetragener Spiele:',
-                        'value' => '27.5%',
-                        'hint' => '(eingetragene Spiele inklusive Mehrspielerrunden pro Anzahl eigener Spiele)',
-                    ],
-                ],
-            ]));
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('profile.statistics.points', [
+                    'total' => 120,
+                    'thisMonth' => -6,
+                    'perGame' => 3,
+                    'perWin' => 5.25,
+                    'perLoss' => -3,
+                ])
+                ->where('profile.statistics.games', [
+                    'total' => 40,
+                    'thisMonth' => 4,
+                    'perDay' => 1.5,
+                    'won' => 30,
+                    'lost' => 10,
+                    'winrate' => 75,
+                ])
+                ->where('profile.statistics.normalGames', [
+                    'total' => 38,
+                    'won' => 28,
+                    'lost' => 10,
+                    'winrate' => 73.7,
+                ])
+                ->where('profile.statistics.soli', [
+                    'total' => 2,
+                    'won' => 2,
+                    'lost' => 0,
+                    'winrate' => 100,
+                    'gamesPerSolo' => 20,
+                    'points' => 18,
+                    'pointsPerSolo' => 9,
+                ])
+                ->where('profile.statistics.records', [
+                    'mostGamesDay' => ['value' => 12, 'period' => 'am 15.1.2023'],
+                    'mostGamesMonth' => ['value' => 25, 'period' => 'im Mai 2023'],
+                    'highestPoints' => ['value' => 130, 'period' => 'am 9.6.2023'],
+                    'lowestPoints' => ['value' => 0, 'period' => null],
+                    'winStreak' => ['value' => 7, 'period' => '3.2. – 5.3.2023'],
+                    'loseStreak' => ['value' => 3, 'period' => 'am 7.4.2023'],
+                ])
+                ->where('profile.statistics.gamesCreated', ['total' => 11, 'rate' => 27.5])
+            );
     }
 
     #[Test]
-    public function rows_without_a_value_are_left_out(): void
+    public function figures_that_were_never_calculated_are_null_instead_of_zero(): void
     {
         $player = $this->memberOfEwigeListe();
-        $this->setProfile($player, ['games' => 10, 'pointsThisMonth' => 0, 'gamesThisMonth' => 0, 'normalGames' => 0, 'soli' => 0]);
+        $this->setProfile($player, ['games' => 10, 'soli' => 0, 'soloPoints' => 0]);
 
         $this->get(route('players.show', $player))
             ->assertInertia(fn (Assert $page) => $page
-                ->where('profile.statistics.2', [['label' => 'Normalspiele:', 'value' => '0']])
-                ->where('profile.statistics.3', [['label' => 'Soli:', 'value' => '0']])
-                ->where('profile.statistics.0', fn ($rows) => collect($rows)->doesntContain('label', 'Punkte in diesem Monat:'))
-                ->where('profile.statistics.1', fn ($rows) => collect($rows)->doesntContain('label', 'Spiele in diesem Monat:'))
+                ->where('profile.statistics.games.perDay', null)
+                ->where('profile.statistics.points.perWin', null)
+                ->where('profile.statistics.soli', [
+                    'total' => 0,
+                    'won' => 0,
+                    'lost' => 0,
+                    'winrate' => null,
+                    'gamesPerSolo' => null,
+                    'points' => 0,
+                    'pointsPerSolo' => null,
+                ])
             );
     }
 
@@ -298,10 +297,10 @@ class PlayerShowTest extends TestCase
         $this->setProfile($player, ['games' => 200]);
         $this->get(route('players.show', $player))
             ->assertInertia(fn (Assert $page) => $page->where('profile.opportunityCosts', [
-                ['label' => 'Zeit:', 'value' => '1d 2h 40min'],
-                ['label' => 'Entgangenes Hiwi-Gehalt:', 'value' => '306,67€'],
-                ['label' => 'ECTS:', 'value' => '0,9'],
-                ['label' => 'Vorlesungsdoppelstunden:', 'value' => '18'],
+                ['label' => 'Zeit', 'value' => '1d 2h 40min'],
+                ['label' => 'Entgangenes Hiwi-Gehalt', 'value' => '306,67 €'],
+                ['label' => 'ECTS', 'value' => '0,9'],
+                ['label' => 'Vorlesungsdoppelstunden', 'value' => '18'],
             ]));
     }
 

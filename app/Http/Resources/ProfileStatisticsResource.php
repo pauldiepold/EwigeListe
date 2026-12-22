@@ -9,11 +9,13 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * Kennzahlen eines Profils als fertige Zeilen, gruppiert in Abschnitte.
+ * Gespeicherte Kennzahlen eines Profils als Zahlen; Formatierung und Darstellung liegen im Frontend.
  *
  * @mixin Profile
  *
- * @phpstan-type Row array{label: string, value: string, hint?: string}
+ * @phpstan-type Row array{label: string, value: string}
+ * @phpstan-type Balance array{total: int, won: int, lost: int, winrate: ?float}
+ * @phpstan-type Record array{value: int, period: ?string}
  */
 class ProfileStatisticsResource extends JsonResource
 {
@@ -28,7 +30,7 @@ class ProfileStatisticsResource extends JsonResource
     public static $wrap = null;
 
     /**
-     * @return array{joinedLabel: string, statistics: ?list<list<Row>>, opportunityCosts: ?list<Row>}
+     * @return array{joinedLabel: string, statistics: ?array<string, mixed>, opportunityCosts: ?list<Row>}
      */
     public function toArray(Request $request): array
     {
@@ -47,65 +49,62 @@ class ProfileStatisticsResource extends JsonResource
     }
 
     /**
-     * @return list<list<Row>>
+     * @return array{
+     *     points: array{total: int, thisMonth: int, perGame: ?float, perWin: ?float, perLoss: ?float},
+     *     games: array{total: int, thisMonth: int, perDay: ?float, won: int, lost: int, winrate: ?float},
+     *     normalGames: Balance,
+     *     soli: array{total: int, won: int, lost: int, winrate: ?float, gamesPerSolo: ?int, points: int, pointsPerSolo: ?float},
+     *     records: array<string, Record>,
+     *     gamesCreated: array{total: int, rate: ?float}
+     * }
      */
     private function statistics(): array
     {
         return [
-            array_values(array_filter([
-                $this->row('Aktuelle Punktzahl:', $this->points),
-                $this->pointsThisMonth != 0 ? $this->row('Punkte in diesem Monat:', $this->pointsThisMonth) : null,
-                $this->row('Punkte pro Spiel:', $this->pointsPerGame),
-                $this->row('Punkte pro gewonnenem Spiel:', $this->pointsPerWin),
-                $this->row('Punkte pro verlorenem Spiel:', $this->pointsPerLose),
-            ])),
-            array_values(array_filter([
-                $this->row('Spiele:', $this->games),
-                $this->gamesThisMonth > 0 ? $this->row('Spiele in diesem Monat:', $this->gamesThisMonth) : null,
-                $this->row('Spiele pro Tag:', $this->gamesPerDay),
-                $this->row('Gewonnen / Verloren:', "{$this->gamesWon} / {$this->gamesLost}"),
-                $this->row('Gewinnrate:', "{$this->winrate}%"),
-            ])),
-            [
-                $this->row('Normalspiele:', $this->normalGames),
-                ...($this->normalGames > 0 ? [
-                    $this->row('Gewonnen / Verloren:', "{$this->normalGamesWon} / {$this->normalGamesLost}"),
-                    $this->row('Normalspiel-Gewinnrate:', "{$this->normalGameWinrate}%"),
-                ] : []),
+            'points' => [
+                'total' => (int) $this->points,
+                'thisMonth' => (int) $this->pointsThisMonth,
+                'perGame' => $this->decimal($this->pointsPerGame),
+                'perWin' => $this->decimal($this->pointsPerWin),
+                'perLoss' => $this->decimal($this->pointsPerLose),
             ],
-            [
-                $this->row('Soli:', $this->soli),
-                ...($this->soli > 0 ? [
-                    $this->row('Gewonnen / Verloren:', "{$this->soliWon} / {$this->soliLost}"),
-                    $this->row('Spiele bis Solo:', $this->soloRate),
-                    $this->row('Solo-Gewinnrate:', "{$this->soloWinrate}%"),
-                    $this->row('Punkte durch Soli:', $this->soloPoints),
-                    $this->row('Punkte pro Solo:', $this->pointsPerSolo),
-                ] : []),
+            'games' => [
+                'total' => (int) $this->games,
+                'thisMonth' => (int) $this->gamesThisMonth,
+                'perDay' => $this->decimal($this->gamesPerDay),
+                'won' => (int) $this->gamesWon,
+                'lost' => (int) $this->gamesLost,
+                'winrate' => $this->decimal($this->winrate),
             ],
-            [
-                $this->row('Meiste Spiele an einem Tag:', $this->mostGamesDay, $this->onDay($this->mostGamesDayDate)),
-                $this->row(
-                    'Meiste Spiele in einem Monat:',
+            'normalGames' => [
+                'total' => (int) $this->normalGames,
+                'won' => (int) $this->normalGamesWon,
+                'lost' => (int) $this->normalGamesLost,
+                'winrate' => $this->decimal($this->normalGameWinrate),
+            ],
+            'soli' => [
+                'total' => (int) $this->soli,
+                'won' => (int) $this->soliWon,
+                'lost' => (int) $this->soliLost,
+                'winrate' => $this->decimal($this->soloWinrate),
+                'gamesPerSolo' => $this->soloRate === null ? null : (int) $this->soloRate,
+                'points' => (int) $this->soloPoints,
+                'pointsPerSolo' => $this->decimal($this->pointsPerSolo),
+            ],
+            'records' => [
+                'mostGamesDay' => $this->record($this->mostGamesDay, $this->onDay($this->mostGamesDayDate)),
+                'mostGamesMonth' => $this->record(
                     $this->mostGamesMonth,
-                    $this->mostGamesMonthDate ? "(im {$this->mostGamesMonthDate->isoFormat('MMMM YYYY')})" : null,
+                    $this->mostGamesMonthDate ? "im {$this->mostGamesMonthDate->isoFormat('MMMM YYYY')}" : null,
                 ),
+                'highestPoints' => $this->record($this->highestPoints, $this->onDay($this->highestPointsDate)),
+                'lowestPoints' => $this->record($this->lowestPoints, $this->onDay($this->lowestPointsDate)),
+                'winStreak' => $this->record($this->winStreak, $this->streakPeriod($this->winStreakStart, $this->winStreakEnd)),
+                'loseStreak' => $this->record($this->loseStreak, $this->streakPeriod($this->loseStreakStart, $this->loseStreakEnd)),
             ],
-            [
-                $this->row('Höchste Punktzahl:', $this->highestPoints, $this->highestPoints != 0 ? $this->onDay($this->highestPointsDate) : null),
-                $this->row('Niedrigste Punktzahl:', $this->lowestPoints, $this->lowestPoints != 0 ? $this->onDay($this->lowestPointsDate) : null),
-            ],
-            [
-                $this->row('Längste Sieges-Strähne:', $this->winStreak, $this->streakPeriod($this->winStreakStart, $this->winStreakEnd)),
-                $this->row('Längste Pech-Strähne:', $this->loseStreak, $this->streakPeriod($this->loseStreakStart, $this->loseStreakEnd)),
-            ],
-            [
-                $this->row('Eingetragene Spiele:', $this->gamesCreated),
-                $this->row(
-                    'Anteil eingetragener Spiele:',
-                    "{$this->gamesCreateRate}%",
-                    '(eingetragene Spiele inklusive Mehrspielerrunden pro Anzahl eigener Spiele)',
-                ),
+            'gamesCreated' => [
+                'total' => (int) $this->gamesCreated,
+                'rate' => $this->decimal($this->gamesCreateRate),
             ],
         ];
     }
@@ -120,28 +119,44 @@ class ProfileStatisticsResource extends JsonResource
         $hours = intdiv($minutes, 60) % 24;
 
         return [
-            $this->row('Zeit:', ($days > 0 ? "{$days}d " : '')."{$hours}h ".($minutes % 60).'min'),
-            $this->row('Entgangenes Hiwi-Gehalt:', number_format($minutes / 60 * self::HOURLY_WAGE, 2, ',', '.').'€'),
-            $this->row('ECTS:', number_format($minutes / 60 / 30, 1, ',', '.')),
-            $this->row('Vorlesungsdoppelstunden:', number_format($minutes / 90, 0, ',', '.')),
+            $this->row('Zeit', ($days > 0 ? "{$days}d " : '')."{$hours}h ".($minutes % 60).'min'),
+            $this->row('Entgangenes Hiwi-Gehalt', number_format($minutes / 60 * self::HOURLY_WAGE, 2, ',', '.').' €'),
+            $this->row('ECTS', number_format($minutes / 60 / 30, 1, ',', '.')),
+            $this->row('Vorlesungsdoppelstunden', number_format($minutes / 90, 0, ',', '.')),
         ];
     }
 
     /**
      * @return Row
      */
-    private function row(string $label, mixed $value, ?string $hint = null): array
+    private function row(string $label, string $value): array
     {
-        return [
-            'label' => $label,
-            'value' => (string) $value,
-            ...($hint !== null ? ['hint' => $hint] : []),
-        ];
+        return ['label' => $label, 'value' => $value];
+    }
+
+    /**
+     * Ein Rekord von 0 stammt aus dem Startwert der Berechnung und hat kein sinnvolles Datum.
+     *
+     * @return Record
+     */
+    private function record(?int $value, ?string $period): array
+    {
+        $value = (int) $value;
+
+        return ['value' => $value, 'period' => $value === 0 ? null : $period];
+    }
+
+    /**
+     * Die Casts des Profils liefern Dezimalzahlen als String.
+     */
+    private function decimal(?string $value): ?float
+    {
+        return $value === null ? null : (float) $value;
     }
 
     private function onDay(?Carbon $date): ?string
     {
-        return $date ? "(am {$date->format('j.n.Y')})" : null;
+        return $date ? "am {$date->format('j.n.Y')}" : null;
     }
 
     private function streakPeriod(?Carbon $start, ?Carbon $end): ?string
@@ -154,6 +169,8 @@ class ProfileStatisticsResource extends JsonResource
             return $this->onDay($start);
         }
 
-        return "({$start->format('j.n')} - {$end->format('j.n.Y')})";
+        $startFormat = $start->isSameYear($end) ? 'j.n.' : 'j.n.Y';
+
+        return "{$start->format($startFormat)} – {$end->format('j.n.Y')}";
     }
 }

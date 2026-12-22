@@ -106,10 +106,7 @@ const { onArchivePageChange, onArchiveSortChange } = useRoundArchiveVisit(
       <UFormField
         v-if="activeTab !== 'listen'"
         label="Liste"
-        :class="{
-          'mx-auto max-w-md': activeTab === 'statistiken',
-          'mx-auto max-w-2xl': activeTab === 'abzeichen',
-        }"
+        :class="{ 'mx-auto max-w-2xl': activeTab === 'abzeichen' }"
       >
         <USelect
           :model-value="selectedGroupId"
@@ -124,6 +121,7 @@ const { onArchivePageChange, onArchiveSortChange } = useRoundArchiveVisit(
       <ProfileStatisticsPanel
         v-if="activeTab === 'statistiken'"
         :profile="profile"
+        :badges="badges"
         :badge-count="badgeCount"
       />
 

@@ -14,7 +14,6 @@ export type RecordRow = {
 export type StatRow = {
   label: string;
   value: string;
-  hint?: string;
 };
 
 export type GroupStatistics = {

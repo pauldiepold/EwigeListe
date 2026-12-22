@@ -1,9 +1,48 @@
 import type { BadgeYear, GamesChartPayload, StatRow } from '@/types/groups-show';
 import type { ArchiveSort, GroupOption, PaginatedRoundArchiveRows } from '@/types/rounds-index';
 
+export type WinLossBalance = {
+  total: number;
+  won: number;
+  lost: number;
+  winrate: number | null;
+};
+
+/** Ein Rekord mit fertig formuliertem Zeitpunkt, z. B. „am 15.1.2023“. */
+export type ProfileRecord = {
+  value: number;
+  period: string | null;
+};
+
+export type ProfileKeyFigures = {
+  points: {
+    total: number;
+    thisMonth: number;
+    perGame: number | null;
+    perWin: number | null;
+    perLoss: number | null;
+  };
+  games: WinLossBalance & { thisMonth: number; perDay: number | null };
+  normalGames: WinLossBalance;
+  soli: WinLossBalance & {
+    gamesPerSolo: number | null;
+    points: number;
+    pointsPerSolo: number | null;
+  };
+  records: {
+    mostGamesDay: ProfileRecord;
+    mostGamesMonth: ProfileRecord;
+    highestPoints: ProfileRecord;
+    lowestPoints: ProfileRecord;
+    winStreak: ProfileRecord;
+    loseStreak: ProfileRecord;
+  };
+  gamesCreated: { total: number; rate: number | null };
+};
+
 export type ProfileStatistics = {
   joinedLabel: string;
-  statistics: StatRow[][] | null;
+  statistics: ProfileKeyFigures | null;
   opportunityCosts: StatRow[] | null;
 };
 
