@@ -48,7 +48,10 @@ class MonthStandings
             ->selectRaw('COUNT(*) AS games, COUNT(DISTINCT round_id) AS rounds')
             ->first();
         $results = $this->resultsByPlayer($group, $month);
-        $players = Player::with('user')->findMany($results->pluck('player_id'))->keyBy('id');
+        $players = Player::with('user')
+            ->withExists(['profiles as is_member' => fn (Builder $query) => $query->where('group_id', $group->id)])
+            ->findMany($results->pluck('player_id'))
+            ->keyBy('id');
 
         return [
             'year' => $month->year,
@@ -117,7 +120,7 @@ class MonthStandings
                 'playerId' => $result->player_id,
                 'firstName' => $players[$result->player_id]->first_name,
                 'avatarPath' => $players[$result->player_id]->avatar_path,
-                'path' => $players[$result->player_id]->pathFor($viewer, $group),
+                'path' => $this->profilePath($players[$result->player_id], $group, $viewer),
                 'points' => $result->points,
                 'isOwn' => $result->player_id === $viewer->player_id,
             ])
@@ -140,11 +143,19 @@ class MonthStandings
                 ->where('games', $highest)
                 ->map(fn (object $result): array => [
                     'firstName' => $players[$result->player_id]->first_name,
-                    'path' => $players[$result->player_id]->pathFor($viewer, $group),
+                    'path' => $this->profilePath($players[$result->player_id], $group, $viewer),
                 ])
                 ->values()
                 ->all(),
         ];
+    }
+
+    /**
+     * Wer die Liste verlassen hat, hat dort kein Profil mehr.
+     */
+    private function profilePath(Player $player, Group $group, User $viewer): ?string
+    {
+        return $player->pathFor($viewer, $player->is_member ? $group : null);
     }
 
     /**

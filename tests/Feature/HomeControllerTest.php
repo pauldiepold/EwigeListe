@@ -187,6 +187,7 @@ class HomeControllerTest extends TestCase
         $user = User::factory()->create();
         $this->actingAs($user);
         [$anna, $ben, $cleo, $dora] = Player::factory()->count(4)->create();
+        Group::findOrFail(Group::EWIGE_LISTE_ID)->addPlayer($anna);
 
         $this->listGameAt(now()->subDays(2), [$anna->id => 9, $ben->id => 5, $cleo->id => 5, $user->player_id => -19]);
         $this->listGameAt(now()->subDays(3), [$anna->id => 1, $dora->id => 2]);

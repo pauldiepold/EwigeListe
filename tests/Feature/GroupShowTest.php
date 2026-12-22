@@ -111,6 +111,22 @@ class GroupShowTest extends TestCase
     }
 
     #[Test]
+    public function the_month_links_people_who_left_the_list_to_their_general_profile(): void
+    {
+        $group = Group::factory()->create();
+        $anna = $this->memberOf($group, []);
+        $this->scoredGameIn($group, $anna, 7);
+        $group->players()->detach($anna);
+
+        $this->get(route('groups.show', $group))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('month.standings.0.path', "/profil/{$anna->id}")
+                ->where('month.mostGames.holders.0.path', "/profil/{$anna->id}")
+            );
+    }
+
+    #[Test]
     public function a_list_without_games_has_no_month(): void
     {
         $this->get(route('groups.show', Group::factory()->create()))
