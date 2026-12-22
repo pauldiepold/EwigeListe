@@ -1,10 +1,10 @@
 import { screen } from '@testing-library/vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import MonthSection from '@/Components/Home/MonthSection.vue';
+import MonthSection from '@/Components/Groups/MonthSection.vue';
 import { renderWithUi } from '@/testing/renderWithUi';
-import type { HomeMonth } from '@/types/home';
+import type { GroupMonth } from '@/types/groups-show';
 
-const month: HomeMonth = {
+const month: GroupMonth = {
   year: 2026,
   month: 12,
   gamesCount: 1,

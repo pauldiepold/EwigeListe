@@ -31,9 +31,16 @@ class Player extends Model
         return route('players.show', $this, false);
     }
 
-    public function pathFor(?User $viewer): ?string
+    /**
+     * Mit `$group` führt der Link zum Profil in dieser Liste.
+     */
+    public function pathFor(?User $viewer, ?Group $group = null): ?string
     {
-        return Gate::forUser($viewer)->allows('view', $this) ? $this->path() : null;
+        if (! Gate::forUser($viewer)->allows('view', $this)) {
+            return null;
+        }
+
+        return $group === null ? $this->path() : route('players.show', [$this, $group], false);
     }
 
     public function getAvatarPathAttribute()

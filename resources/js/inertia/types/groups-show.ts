@@ -51,6 +51,29 @@ export type GamesChartPayload = {
   gameCounter: number[];
 };
 
+export type MonthStanding = {
+  /** Gleiche Punkte teilen sich den Platz. */
+  rank: number;
+  playerId: number;
+  firstName: string;
+  avatarPath: string | null;
+  path: string | null;
+  points: number;
+  isOwn: boolean;
+};
+
+export type GroupMonth = {
+  year: number;
+  /** Zählt ab 1. */
+  month: number;
+  gamesCount: number;
+  roundsCount: number;
+  /** Die ersten drei und dahinter, falls schlechter platziert, der Betrachter. */
+  standings: MonthStanding[];
+  mostGames: { value: number; holders: Array<{ firstName: string; path: string | null }> };
+  previousWinner: { month: number; firstName: string; path: string | null; points: number } | null;
+};
+
 export type GroupMember = {
   id: number;
   fullName: string;
@@ -87,6 +110,8 @@ export type GroupShowProps = {
   };
   members: GroupMember[];
   statistics: GroupStatistics;
+  /** `null`, solange es keine Spiele gibt. */
+  month: GroupMonth | null;
   badges: BadgeYear[];
   rounds: PaginatedRoundArchiveRows;
   archiveSort: ArchiveSort;

@@ -5,11 +5,12 @@ import type { ButtonProps } from '@nuxt/ui';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import GamesChart from '@/Components/Groups/GamesChart.vue';
 import GamesChartLoading from '@/Components/Groups/GamesChartLoading.vue';
+import GamesSection from '@/Components/Groups/GamesSection.vue';
 import GroupAdminPanel from '@/Components/Groups/GroupAdminPanel.vue';
 import GroupBadges from '@/Components/Groups/GroupBadges.vue';
 import GroupMembersPanel from '@/Components/Groups/GroupMembersPanel.vue';
-import GroupStatisticsTable from '@/Components/Groups/GroupStatisticsTable.vue';
-import RecordsTable from '@/Components/Groups/RecordsTable.vue';
+import MonthSection from '@/Components/Groups/MonthSection.vue';
+import RecordsSection from '@/Components/Groups/RecordsSection.vue';
 import RoundArchive from '@/Components/Rounds/RoundArchive.vue';
 import { useRoundArchiveVisit } from '@/composables/useRoundArchiveVisit';
 import { EWIGE_LISTE } from '@/composables/useRoundListSelection';
@@ -77,28 +78,27 @@ const { onArchivePageChange, onArchiveSortChange } = useRoundArchiveVisit(
         :can-leave="canLeave"
       />
 
-      <section v-else-if="activeTab === 'statistiken'" class="space-y-8">
-        <div>
-          <h2 class="mb-4 text-xl font-semibold text-highlighted">Rekorde</h2>
-          <RecordsTable :records="statistics.records" />
-        </div>
+      <div v-else-if="activeTab === 'statistiken'" class="space-y-8 pt-2">
+        <div
+          class="grid gap-8 md:gap-4"
+          :class="{ 'md:grid-cols-[3fr_5fr]': month, 'items-start': !hasGamesChart }"
+        >
+          <MonthSection v-if="month" :month="month" />
+          <GamesSection :stats="statistics.stats" class="min-w-0">
+            <template v-if="hasGamesChart" #default>
+              <WhenVisible data="gamesChart">
+                <template #fallback>
+                  <GamesChartLoading embedded />
+                </template>
 
-        <div>
-          <h2 class="mb-4 text-xl font-semibold text-highlighted">Statistiken</h2>
-          <GroupStatisticsTable :rows="statistics.stats" />
-        </div>
-
-        <div v-if="hasGamesChart">
-          <h2 class="mb-4 text-xl font-semibold text-highlighted">Anzahl der Spiele</h2>
-          <WhenVisible data="gamesChart">
-            <template #fallback>
-              <GamesChartLoading />
+                <GamesChart v-if="gamesChart" :chart-data="gamesChart" embedded />
+              </WhenVisible>
             </template>
-
-            <GamesChart v-if="gamesChart" :chart-data="gamesChart" />
-          </WhenVisible>
+          </GamesSection>
         </div>
-      </section>
+
+        <RecordsSection :records="statistics.records" />
+      </div>
 
       <GroupBadges v-else-if="activeTab === 'abzeichen'" :badges="badges" />
 

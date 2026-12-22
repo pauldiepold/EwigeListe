@@ -206,7 +206,7 @@ class HomeControllerTest extends TestCase
                     'playerId' => $anna->id,
                     'firstName' => $anna->first_name,
                     'avatarPath' => null,
-                    'path' => "/profil/{$anna->id}",
+                    'path' => "/profil/{$anna->id}/1",
                     'points' => 10,
                     'isOwn' => false,
                 ])
@@ -218,7 +218,7 @@ class HomeControllerTest extends TestCase
                 ->where('month.standings.3.isOwn', true)
                 ->where('month.mostGames', [
                     'value' => 2,
-                    'holders' => [['firstName' => $anna->first_name, 'path' => "/profil/{$anna->id}"]],
+                    'holders' => [['firstName' => $anna->first_name, 'path' => "/profil/{$anna->id}/1"]],
                 ])
                 ->where('month.previousWinner', null)
             );
