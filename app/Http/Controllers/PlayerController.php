@@ -8,6 +8,7 @@ use App\Http\Resources\PlayerShowResource;
 use App\Http\Resources\ProfileStatisticsResource;
 use App\Models\Group;
 use App\Models\Player;
+use App\Services\PlayedGames;
 use App\Services\ProfileChartSeries;
 use App\Services\RoundArchive;
 use Illuminate\Http\Request;
@@ -20,6 +21,7 @@ class PlayerController extends Controller
         Request $request,
         RoundArchive $roundArchive,
         ProfileChartSeries $profileChartSeries,
+        PlayedGames $playedGames,
         Player $player,
         ?Group $group = null,
     ): Response {
@@ -35,6 +37,7 @@ class PlayerController extends Controller
             'groupOptions' => GroupOptionResource::collection($player->groups)->resolve($request),
             'selectedGroupId' => $group->id,
             'profile' => new ProfileStatisticsResource($profile),
+            'playedGames' => fn (): ?array => $hasStatistics ? $playedGames->forProfile($profile) : null,
             'badges' => (new BadgesResource($badges))->withoutLinks(),
             'badgeCount' => $badges->count(),
             ...$roundArchive->forGroup($group, $request, $player),

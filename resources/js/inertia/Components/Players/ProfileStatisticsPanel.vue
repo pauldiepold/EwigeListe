@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { BADGE_TYPES } from '@/Components/Groups/badges';
+import GamesComposition from '@/Components/Players/GamesComposition.vue';
 import PointsAverages from '@/Components/Players/PointsAverages.vue';
+import PointsOrigin from '@/Components/Players/PointsOrigin.vue';
 import PointsRange from '@/Components/Players/PointsRange.vue';
+import RecentForm from '@/Components/Players/RecentForm.vue';
 import SoloFrequency from '@/Components/Players/SoloFrequency.vue';
 import StatisticsCard from '@/Components/Players/StatisticsCard.vue';
 import StatisticsTile from '@/Components/Players/StatisticsTile.vue';
@@ -15,10 +18,11 @@ import {
   formatSigned,
 } from '@/Components/Players/statisticsFormat';
 import type { BadgeType, BadgeYear } from '@/types/groups-show';
-import type { ProfileStatistics } from '@/types/players-show';
+import type { PlayedGames, ProfileStatistics } from '@/types/players-show';
 
 const props = defineProps<{
   profile: ProfileStatistics;
+  playedGames: PlayedGames | null;
   badges: BadgeYear[];
   badgeCount: number;
 }>();
@@ -99,7 +103,16 @@ function badgesOfType(type: BadgeType): number {
           </template>
           <WinLossBar label="Alle Spiele" :balance="figures.games" />
           <WinLossBar label="Normalspiele" :balance="figures.normalGames" />
+          <WinLossBar
+            v-if="figures.againstSolo"
+            label="Gegen ein Solo"
+            :balance="figures.againstSolo"
+          />
           <WinLossBar label="Eigene Soli" :balance="figures.soli" />
+          <template v-if="playedGames && playedGames.recentResults.length > 0">
+            <h3 class="pt-1 text-sm font-semibold text-highlighted">Aktuelle Form</h3>
+            <RecentForm :results="playedGames.recentResults" />
+          </template>
           <h3 class="pt-1 text-sm font-semibold text-highlighted">Längste Strähnen</h3>
           <StreakSquares label="Siege am Stück" :streak="figures.records.winStreak" result="won" />
           <StreakSquares
@@ -110,6 +123,13 @@ function badgesOfType(type: BadgeType): number {
         </StatisticsCard>
 
         <StatisticsCard title="Punkte">
+          <template v-if="playedGames">
+            <h3 class="text-sm font-semibold text-highlighted">So kommt der Stand zustande</h3>
+            <PointsOrigin
+              :from-wins="playedGames.pointsFromWins"
+              :from-losses="playedGames.pointsFromLosses"
+            />
+          </template>
           <h3 class="text-sm font-semibold text-highlighted">Im Schnitt</h3>
           <PointsAverages :averages="averages" />
           <h3 class="pt-1 text-sm font-semibold text-highlighted">Spanne</h3>
@@ -135,6 +155,14 @@ function badgesOfType(type: BadgeType): number {
             </div>
           </template>
           <p v-else class="text-sm text-muted">Noch kein eigenes Solo gespielt.</p>
+          <template v-if="figures.againstSolo">
+            <h3 class="pt-1 text-sm font-semibold text-highlighted">Aufteilung aller Spiele</h3>
+            <GamesComposition
+              :normal-games="figures.normalGames.total"
+              :against-solo="figures.againstSolo.total"
+              :own-soli="figures.soli.total"
+            />
+          </template>
         </StatisticsCard>
 
         <StatisticsCard title="Meiste Spiele">

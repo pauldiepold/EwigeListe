@@ -2,12 +2,13 @@ import { screen } from '@testing-library/vue';
 import { describe, expect, it } from 'vitest';
 import ProfileStatisticsPanel from '@/Components/Players/ProfileStatisticsPanel.vue';
 import { renderWithUi } from '@/testing/renderWithUi';
-import type { ProfileKeyFigures } from '@/types/players-show';
+import type { PlayedGames, ProfileKeyFigures } from '@/types/players-show';
 
 const figures: ProfileKeyFigures = {
   points: { total: 412, thisMonth: -18, perGame: 0.32, perWin: 5.12, perLoss: -4.88 },
   games: { total: 1284, thisMonth: 23, perDay: 0.46, won: 668, lost: 616, winrate: 52 },
   normalGames: { total: 1094, won: 572, lost: 522, winrate: 52.3 },
+  againstSolo: { total: 149, won: 69, lost: 80, winrate: 46.3 },
   soli: {
     total: 41,
     won: 27,
@@ -28,9 +29,16 @@ const figures: ProfileKeyFigures = {
   gamesCreated: { total: 388, rate: 34.1 },
 };
 
+const playedGames: PlayedGames = {
+  pointsFromWins: 3418,
+  pointsFromLosses: -3006,
+  recentResults: [true, false, true, true],
+};
+
 function renderPanel(statistics: ProfileKeyFigures | null): void {
   renderWithUi(ProfileStatisticsPanel, {
     profile: { joinedLabel: 'Registriert seit dem 14.03.2019', statistics, opportunityCosts: null },
+    playedGames: statistics ? playedGames : null,
     badges: [],
     badgeCount: 0,
   });
@@ -49,6 +57,23 @@ describe('ProfileStatisticsPanel', () => {
     expect(section('Punkte')).toContain('−4,88');
     expect(section('Soli')).toContain('Jedes 31. Spiel ist ein eigenes Solo.');
     expect(screen.getByText('−18 in diesem Monat')).toBeTruthy();
+  });
+
+  it('zeigt, woraus Spiele und Punktestand bestehen', () => {
+    renderPanel(figures);
+
+    expect(section('Bilanz')).toContain('Gegen ein Solo 149 Spiele');
+    expect(section('Bilanz')).toContain('Letzte 4 Spiele: 3 gewonnen');
+    expect(section('Punkte')).toMatch(/Siege ?\+3\.418/);
+    expect(section('Punkte')).toMatch(/Niederlagen ?−3\.006/);
+    expect(section('Soli')).toMatch(/gegen ein Solo ?149/);
+  });
+
+  it('lässt „Gegen ein Solo“ weg, solange es nicht berechnet ist', () => {
+    renderPanel({ ...figures, againstSolo: null });
+
+    expect(section('Bilanz')).not.toContain('Gegen ein Solo');
+    expect(section('Soli')).not.toContain('Aufteilung aller Spiele');
   });
 
   it('lässt ohne Soli alle Solo-Kennzahlen weg', () => {
