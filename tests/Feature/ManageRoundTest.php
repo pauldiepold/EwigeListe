@@ -64,6 +64,55 @@ class ManageRoundTest extends TestCase
     }
 
     #[Test]
+    public function the_create_page_offers_the_players_and_open_lists_of_the_latest_round(): void
+    {
+        $players = $this->actingAsRoundPlayers(5);
+        $openList = Group::factory()->create();
+        $closedList = Group::factory()->closed()->create();
+        $this->roundWith($players->take(4))->forceFill(['created_at' => now()->subWeek()])->save();
+        $seats = collect([$players[3], $players[0], $players[4], $players[1]]);
+        $this->roundWith($seats)->groups()->attach([$openList->id, $closedList->id]);
+
+        $this->get(route('rounds.create'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('lastRound.playerIds', $seats->pluck('id')->all())
+                ->where('lastRound.listIds', fn ($listIds) => collect($listIds)->sort()->values()->all() === [Group::EWIGE_LISTE_ID, $openList->id])
+            );
+    }
+
+    #[Test]
+    public function the_create_page_leaves_hidden_players_out_of_the_latest_round(): void
+    {
+        $players = $this->actingAsRoundPlayers(5);
+        $this->roundWith($players);
+        $players[2]->forceFill(['hide' => true])->save();
+
+        $this->get(route('rounds.create'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('lastRound.playerIds', $players->except(2)->pluck('id')->values()->all())
+            );
+    }
+
+    #[Test]
+    public function the_create_page_offers_no_latest_round_without_enough_visible_players(): void
+    {
+        $players = $this->actingAsRoundPlayers(4);
+
+        $this->get(route('rounds.create'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('lastRound', null));
+
+        $this->roundWith($players);
+        $players[2]->forceFill(['hide' => true])->save();
+
+        $this->get(route('rounds.create'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('lastRound', null));
+    }
+
+    #[Test]
     public function a_user_can_create_a_round_with_players_in_the_chosen_order(): void
     {
         $players = $this->actingAsRoundPlayers(4);

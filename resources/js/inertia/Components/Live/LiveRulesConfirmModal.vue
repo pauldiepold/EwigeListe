@@ -15,6 +15,7 @@ const open = defineModel<boolean>('open', { default: false });
 
 defineEmits<{
   confirm: [];
+  edit: [];
 }>();
 
 const overview = computed(() => liveRuleOverview(props.rules));
@@ -55,7 +56,10 @@ const overview = computed(() => liveRuleOverview(props.rules));
           variant="outline"
           label="Regeln ändern"
           :disabled="loading"
-          @click="open = false"
+          @click="
+            open = false;
+            $emit('edit');
+          "
         />
         <UButton
           color="primary"

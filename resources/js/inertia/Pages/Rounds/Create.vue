@@ -3,14 +3,15 @@ import { computed, nextTick, ref, useTemplateRef } from 'vue';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { useSortable } from '@vueuse/integrations/useSortable';
 import LiveRulesConfirmModal from '@/Components/Live/LiveRulesConfirmModal.vue';
-import LiveRulesFields from '@/Components/Live/LiveRulesFields.vue';
+import LiveRulesDisclosure from '@/Components/Live/LiveRulesDisclosure.vue';
 import { defaultLiveRules } from '@/Components/Live/liveRules';
+import LastRoundButton from '@/Components/Rounds/LastRoundButton.vue';
 import QuickRegisterModal from '@/Components/Rounds/QuickRegisterModal.vue';
 import RoundListSelection from '@/Components/Rounds/RoundListSelection.vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { useRoundListSelection } from '@/composables/useRoundListSelection';
 import { store as storeRound } from '@/routes/rounds';
-import type { CreateRoundPlayer } from '@/types/round-create';
+import type { CreateRoundPlayer, LastRound } from '@/types/round-create';
 
 const MIN_PLAYERS = 4;
 const MAX_PLAYERS = 7;
@@ -20,6 +21,7 @@ const TOUCH_HOLD_DELAY_MS = 150;
 
 const props = defineProps<{
   players: CreateRoundPlayer[];
+  lastRound: LastRound | null;
 }>();
 
 const authPlayerId = usePage().props.auth.player?.id;
@@ -35,7 +37,21 @@ const form = useForm({
 
 /** Die Regeln liegen neben dem Formular und gehen nur bei einer Online-Runde als einzelne Felder mit. */
 const liveRules = ref(defaultLiveRules());
+const rulesOpen = ref(false);
 const confirmingRules = ref(false);
+const rulesSection = useTemplateRef<HTMLElement>('rulesSection');
+
+const modes = [
+  { label: 'Offline', hint: 'am Tisch', icon: 'i-lucide-users', value: 'offline' },
+  { label: 'Online', hint: 'in der App', icon: 'i-lucide-smartphone', value: 'online' },
+];
+
+const mode = computed({
+  get: () => (form.liveGame ? 'online' : 'offline'),
+  set: (value: string) => {
+    form.liveGame = value === 'online';
+  },
+});
 
 const {
   selectableLists,
@@ -43,18 +59,23 @@ const {
   isSelected,
   isLocked,
   setSelected,
+  selectOnly,
   reselectStandardListsOf,
 } = useRoundListSelection(selectedPlayers);
 
 const canAddPlayers = computed(() => selectedPlayers.value.length < MAX_PLAYERS);
 const canStart = computed(() => selectedPlayers.value.length >= MIN_PLAYERS);
 
-/** Färbt den Hinweis unter dem Button rot, sobald jemand mit zu wenigen Personen starten wollte. */
+/** Färbt den Hinweis neben dem Button rot, sobald jemand mit zu wenigen Personen starten wollte. */
 const hasTriedToStart = ref(false);
 
-const missingPlayersHint = computed(() => {
+const statusHint = computed(() => {
+  if (canStart.value) {
+    const lists = selectedListIds.value.length;
+    return `${selectedPlayers.value.length} Personen, ${lists} ${lists === 1 ? 'Liste' : 'Listen'}`;
+  }
   const missing = MIN_PLAYERS - selectedPlayers.value.length;
-  return missing === 1 ? 'Noch eine Person fehlt.' : `Noch ${missing} Personen fehlen.`;
+  return missing === 1 ? 'Noch eine Person fehlt' : `Noch ${missing} Personen fehlen`;
 });
 
 /**
@@ -71,6 +92,35 @@ const filteredPlayers = computed(() => {
     return notSelected && fullName.includes(query);
   });
 });
+
+/** Wer schon in der Runde ist, fehlt in den Treffern, ist aber nicht unbekannt. */
+const isSearchedPlayerSelected = computed(() => {
+  const query = searchTerm.value.trim().toLowerCase();
+  return selectedPlayers.value.some((player) => player.fullName.toLowerCase().includes(query));
+});
+
+/** Ein nicht gefundener Name; die Schnellregistrierung übernimmt ihn. */
+const unknownName = computed(() =>
+  filteredPlayers.value.length === 0 && !isSearchedPlayerSelected.value
+    ? searchTerm.value.trim()
+    : '',
+);
+
+const lastRoundPlayers = computed(() =>
+  (props.lastRound?.playerIds ?? []).flatMap(
+    (id) => props.players.find((player) => player.id === id) ?? [],
+  ),
+);
+
+/** Einmal übernommen, hat die Vorlage ihren Zweck erfüllt und macht Platz. */
+const hasAppliedLastRound = ref(false);
+
+function applyLastRound(): void {
+  selectedPlayers.value = [...lastRoundPlayers.value];
+  selectOnly(props.lastRound?.listIds ?? []);
+  searchTerm.value = '';
+  hasAppliedLastRound.value = true;
+}
 
 function addPlayer(player: CreateRoundPlayer): void {
   if (!canAddPlayers.value || selectedPlayers.value.some((entry) => entry.id === player.id)) {
@@ -151,6 +201,13 @@ function submitRound(): void {
   createRound();
 }
 
+/** „Regeln ändern“ in der Rückfrage: Die Schalter sind sonst zugeklappt. */
+async function editRules(): Promise<void> {
+  rulesOpen.value = true;
+  await nextTick();
+  rulesSection.value?.scrollIntoView?.({ block: 'start' });
+}
+
 function createRound(): void {
   form.players = selectedPlayers.value.map((player) => player.id);
   form.groups = selectedListIds.value;
@@ -175,8 +232,45 @@ if (initialPlayer) {
   <Head title="Neue Runde starten" />
 
   <AppLayout title="Neue Runde starten">
-    <div class="mx-auto w-full max-w-md space-y-8">
+    <template #actionBar>
+      <div class="mx-auto w-full max-w-md space-y-3">
+        <UAlert
+          v-if="validationError"
+          color="error"
+          variant="subtle"
+          icon="i-lucide-circle-alert"
+          :title="validationError"
+        />
+        <div class="flex items-center justify-between gap-3">
+          <p
+            class="text-sm"
+            :class="hasTriedToStart && !canStart ? 'text-error' : 'text-toned'"
+            :role="hasTriedToStart && !canStart ? 'alert' : undefined"
+          >
+            {{ statusHint }}
+          </p>
+          <UButton
+            :loading="form.processing"
+            size="xl"
+            color="primary"
+            type="button"
+            icon="i-lucide-play"
+            label="Runde starten"
+            class="shrink-0"
+            @click="submitRound"
+          />
+        </div>
+      </div>
+    </template>
+
+    <div class="mx-auto w-full max-w-md space-y-6">
       <section class="space-y-3">
+        <LastRoundButton
+          v-if="lastRoundPlayers.length && !hasAppliedLastRound"
+          :players="lastRoundPlayers"
+          @apply="applyLastRound"
+        />
+
         <!-- Ein Kasten: Suche oben, darunter die Spieler mit den meisten Spielen zuerst. Die
              angeschnittene fünfte Zeile zeigt, dass die Liste scrollt. -->
         <div
@@ -186,7 +280,7 @@ if (initialPlayer) {
           <UInput
             v-model="searchTerm"
             icon="i-lucide-search"
-            placeholder="Bitte Namen eingeben"
+            placeholder="Name suchen"
             aria-label="Person suchen"
             variant="none"
             size="lg"
@@ -206,28 +300,25 @@ if (initialPlayer) {
               <span class="truncate">{{ player.fullName }}</span>
             </button>
             <p v-if="filteredPlayers.length === 0" class="px-3 py-2 text-sm text-muted">
-              Person wurde nicht gefunden.
+              {{
+                isSearchedPlayerSelected
+                  ? 'Ist schon in der Runde.'
+                  : 'Niemand mit diesem Namen gefunden.'
+              }}
             </p>
           </div>
+
+          <QuickRegisterModal :name="unknownName" @registered="addPlayerById" />
         </div>
         <p v-else class="text-center text-sm text-muted">
           Maximal {{ MAX_PLAYERS }} Personen pro Runde.
         </p>
-
-        <div v-if="canAddPlayers" class="flex justify-center">
-          <QuickRegisterModal @registered="addPlayerById" />
-        </div>
       </section>
 
       <section v-if="selectedPlayers.length" class="space-y-2">
-        <div class="text-center">
-          <h2 class="text-muted">
-            {{ selectedPlayers.length }}
-            {{ selectedPlayers.length === 1 ? 'Person' : 'Personen' }}:
-          </h2>
-          <p v-if="selectedPlayers.length > 1" class="text-xs text-dimmed">
-            Sitzreihenfolge, der Erste gibt zuerst. Zum Ändern ziehen.
-          </p>
+        <div>
+          <h2 class="text-lg font-semibold text-highlighted">Sitzreihenfolge</h2>
+          <p v-if="selectedPlayers.length > 1" class="text-sm text-muted">Zum Ändern ziehen.</p>
         </div>
 
         <ul
@@ -238,7 +329,7 @@ if (initialPlayer) {
           <li
             v-for="(player, index) in selectedPlayers"
             :key="player.id"
-            class="flex min-h-12 cursor-grab items-center gap-2 py-1.5 pr-1 pl-1 select-none active:cursor-grabbing"
+            class="flex min-h-12 cursor-grab items-center gap-2 pl-1 select-none active:cursor-grabbing"
           >
             <span
               :data-drag-handle="player.id"
@@ -251,83 +342,65 @@ if (initialPlayer) {
             >
               <UIcon name="i-lucide-grip-vertical" class="size-4" />
             </span>
+            <span class="w-3 shrink-0 text-center text-sm font-semibold text-muted tabular-nums">
+              {{ index + 1 }}
+            </span>
             <UAvatar :src="player.avatarPath ?? undefined" :alt="player.fullName" size="sm" />
             <span class="min-w-0 flex-1 truncate font-medium text-highlighted">
               {{ player.fullName }}
             </span>
-            <!-- Die eigene Person bleibt immer dabei; unsichtbar statt entfernt hält die Zeilen bündig. -->
+            <span
+              v-if="index === 0 && selectedPlayers.length > 1"
+              class="shrink-0 text-sm font-semibold text-primary last:pr-3"
+            >
+              gibt zuerst
+            </span>
+            <!-- Die eigene Person bleibt immer dabei. -->
             <UButton
+              v-if="player.id !== authPlayerId"
               data-no-drag
               icon="i-lucide-x"
-              size="sm"
+              size="xl"
               color="neutral"
               variant="ghost"
               :aria-label="`${player.fullName} entfernen`"
-              :class="{ invisible: player.id === authPlayerId }"
+              class="size-11 shrink-0 justify-center"
+              :ui="{ leadingIcon: 'size-4.5' }"
               @click="removePlayer(player.id)"
             />
           </li>
         </ul>
       </section>
 
-      <section class="flex flex-col items-center gap-4">
-        <div class="flex items-center gap-3 text-lg">
-          <button
-            type="button"
-            class="cursor-pointer"
-            :class="form.liveGame ? 'text-dimmed' : 'font-medium text-highlighted'"
-            @click="form.liveGame = false"
-          >
-            Offline
-          </button>
-          <USwitch v-model="form.liveGame" color="primary" size="lg" aria-label="Online-Runde" />
-          <button
-            type="button"
-            class="cursor-pointer"
-            :class="form.liveGame ? 'font-medium text-highlighted' : 'text-dimmed'"
-            @click="form.liveGame = true"
-          >
-            Online
-          </button>
-        </div>
+      <RoundListSelection
+        v-if="selectedPlayers.length"
+        :lists="selectableLists"
+        :is-selected="isSelected"
+        :is-locked="isLocked"
+        @toggle="setSelected"
+      />
 
-        <section v-if="form.liveGame" class="w-full space-y-2" aria-labelledby="live-rules-heading">
-          <div class="text-center">
-            <h2 id="live-rules-heading" class="text-muted">Regeln</h2>
-            <p class="text-xs text-dimmed">
-              Gelten für die ganze Runde und lassen sich später nicht mehr ändern.
-            </p>
-          </div>
-          <LiveRulesFields v-model="liveRules" />
-        </section>
+      <section class="space-y-3">
+        <!-- Anders als bei Seiten-Tabs bleiben am Handy beide Beschriftungen stehen: Es ist eine Auswahl. -->
+        <UTabs
+          v-model="mode"
+          :items="modes"
+          :content="false"
+          class="w-full"
+          :ui="{
+            trigger: 'max-sm:data-[state=active]:shrink',
+            label:
+              'max-sm:group-data-[state=inactive]:group-has-[[data-slot=leadingIcon]]:not-sr-only',
+          }"
+        >
+          <template #default="{ item }">
+            {{ item.label }}
+            <span class="font-normal max-[22rem]:hidden">{{ item.hint }}</span>
+          </template>
+        </UTabs>
 
-        <UAlert
-          v-if="validationError"
-          color="error"
-          variant="subtle"
-          icon="i-lucide-circle-alert"
-          :title="validationError"
-        />
-
-        <div class="flex flex-col items-center gap-2">
-          <UButton
-            :loading="form.processing"
-            size="lg"
-            color="primary"
-            type="button"
-            icon="i-lucide-play"
-            label="Neue Runde starten"
-            @click="submitRound"
-          />
-          <!-- Bei genug Personen unsichtbar statt entfernt: Der Platz bleibt, die Höhe springt nicht. -->
-          <p
-            class="text-center text-xs"
-            :class="[hasTriedToStart ? 'text-error' : 'text-dimmed', { invisible: canStart }]"
-            :role="hasTriedToStart && !canStart ? 'alert' : undefined"
-            :aria-hidden="canStart"
-          >
-            {{ missingPlayersHint }}
-          </p>
+        <div v-if="form.liveGame" ref="rulesSection" class="scroll-mt-4">
+          <LiveRulesDisclosure v-model="liveRules" v-model:open="rulesOpen" />
         </div>
       </section>
 
@@ -336,15 +409,7 @@ if (initialPlayer) {
         :rules="liveRules"
         :loading="form.processing"
         @confirm="createRound"
-      />
-
-      <RoundListSelection
-        v-if="selectedPlayers.length"
-        :lists="selectableLists"
-        :is-selected="isSelected"
-        :is-locked="isLocked"
-        :selected-count="selectedListIds.length"
-        @toggle="setSelected"
+        @edit="editRules"
       />
     </div>
   </AppLayout>

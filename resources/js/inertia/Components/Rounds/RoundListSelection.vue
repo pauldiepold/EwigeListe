@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { computed, useId } from 'vue';
+import { useId } from 'vue';
+import { EWIGE_LISTE } from '@/composables/useRoundListSelection';
 import type { CreateRoundList } from '@/types/round-create';
 
-const props = defineProps<{
+defineProps<{
   lists: Pick<CreateRoundList, 'id' | 'name'>[];
   isSelected: (listId: number) => boolean;
   isLocked: (listId: number) => boolean;
-  selectedCount: number;
 }>();
 
 const emit = defineEmits<{
@@ -14,15 +14,11 @@ const emit = defineEmits<{
 }>();
 
 const idPrefix = useId();
-
-const summary = computed(() =>
-  props.selectedCount === 1 ? 'eine Liste' : `${props.selectedCount} Listen`,
-);
 </script>
 
 <template>
   <section class="space-y-2">
-    <h2 class="text-center text-muted">Runde zählt für {{ summary }}:</h2>
+    <h2 class="text-lg font-semibold text-highlighted">Zählt für</h2>
 
     <!-- Gesperrte Listen (Ewige Liste, geschlossene Listen) lassen sich nicht abwählen:
          Schloss statt Schalter. Abgewählte Listen treten grau zurück. -->
@@ -35,17 +31,17 @@ const summary = computed(() =>
         <span
           :id="`${idPrefix}-${list.id}`"
           class="truncate font-medium"
-          :class="isSelected(list.id) ? 'text-highlighted' : 'text-dimmed'"
+          :class="isSelected(list.id) ? 'text-highlighted' : 'text-muted'"
         >
           {{ list.name }}
         </span>
-        <UIcon
+        <span
           v-if="isLocked(list.id)"
-          name="i-lucide-lock"
-          class="size-4 shrink-0 text-dimmed"
-          role="img"
-          aria-label="Immer dabei"
-        />
+          class="flex shrink-0 items-center gap-1.5 text-sm text-muted"
+        >
+          {{ list.id === EWIGE_LISTE.id ? 'immer dabei' : 'geschlossen' }}
+          <UIcon name="i-lucide-lock" class="size-4" />
+        </span>
         <USwitch
           v-else
           :model-value="isSelected(list.id)"
