@@ -39,6 +39,9 @@ jobs:
           ssh -i ~/.ssh/deploy_key "${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}" 'bash -s' <<'DEPLOY'
             set -e
 
+            # Der Hoster setzt HOME auf `/`: nicht beschreibbar und ohne nvm. Beides liegt im gesicherten Webverzeichnis.
+            export HOME=${{ secrets.BASE_PATH }}
+
             cd ${{ secrets.STAGING_PATH }}
 
             echo "=== Git: Branch auschecken ==="
