@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\Group;
 use App\Models\LiveRound;
+use App\Models\Round;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
@@ -27,7 +28,7 @@ class StoreRound extends FormRequest
     public function rules()
     {
         return [
-            'players' => 'required|between:4,7|array',
+            'players' => 'required|between:'.Round::MIN_PLAYERS.','.Round::MAX_PLAYERS.'|array',
             'players.*' => 'exists:players,id',
             'groups' => 'array',
             'groups.*' => 'exists:groups,id',
@@ -86,7 +87,7 @@ class StoreRound extends FormRequest
     public function messages()
     {
         return [
-            'players.between' => 'Eine Runde braucht 4 bis 7 Personen.',
+            'players.between' => 'Eine Runde braucht '.Round::MIN_PLAYERS.' bis '.Round::MAX_PLAYERS.' Personen.',
         ];
     }
 }

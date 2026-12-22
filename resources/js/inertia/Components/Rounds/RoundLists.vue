@@ -67,7 +67,6 @@ function save(): void {
         :lists="lists"
         :is-selected="isSelected"
         :is-locked="isLocked"
-        :selected-count="form.groups.length"
         @toggle="setSelected"
       />
 

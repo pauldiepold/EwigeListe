@@ -47,6 +47,10 @@ class Round extends Model
 {
     use HasFactory;
 
+    public const MIN_PLAYERS = 4;
+
+    public const MAX_PLAYERS = 7;
+
     protected $fillable = ['created_by', 'liveGame'];
 
     protected $attributes = [];

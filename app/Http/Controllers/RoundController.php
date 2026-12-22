@@ -6,6 +6,7 @@ use App\Http\Requests\StoreRound;
 use App\Http\Requests\UpdateRound;
 use App\Http\Resources\CreateRoundPlayerResource;
 use App\Http\Resources\GroupOptionResource;
+use App\Http\Resources\LastRoundResource;
 use App\Http\Resources\RoundShowResource;
 use App\Http\Toast;
 use App\Models\Group;
@@ -55,7 +56,7 @@ class RoundController extends Controller
             : redirect()->route('rounds.create');
     }
 
-    public function create(): Response
+    public function create(Request $request): Response
     {
         $allPlayers = Player::where('hide', '=', '0')
             ->with(['groups', 'profiles:id,player_id,group_id,default', 'user'])
@@ -64,7 +65,8 @@ class RoundController extends Controller
             ->get();
 
         return Inertia::render('Rounds/Create', [
-            'players' => CreateRoundPlayerResource::collection($allPlayers)->resolve(request()),
+            'players' => CreateRoundPlayerResource::collection($allPlayers)->resolve($request),
+            'lastRound' => $this->lastRoundTemplate($request),
         ]);
     }
 
@@ -130,5 +132,23 @@ class RoundController extends Controller
         Toast::success('Die Runde wurde gelöscht.');
 
         return redirect()->route('rounds.create');
+    }
+
+    /**
+     * Die letzte Runde als Vorlage, sofern sich mit ihr noch eine Runde starten lässt.
+     *
+     * @return array{playerIds: list<int>, listIds: list<int>}|null
+     */
+    private function lastRoundTemplate(Request $request): ?array
+    {
+        $lastRound = $request->user()->player->latestRound()->with(['players', 'groups'])->first();
+
+        if ($lastRound === null) {
+            return null;
+        }
+
+        $template = (new LastRoundResource($lastRound))->resolve($request);
+
+        return count($template['playerIds']) >= Round::MIN_PLAYERS ? $template : null;
     }
 }

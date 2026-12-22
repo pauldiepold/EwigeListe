@@ -58,6 +58,12 @@ export function useRoundListSelection(selectedPlayers: Ref<CreateRoundPlayer[]>)
     (selected ? manuallySelected : manuallyDeselected).value.push(listId);
   }
 
+  /** Wählt genau diese Listen, auch gegen die Standardlisten der gewählten Spieler. */
+  function selectOnly(listIds: number[]): void {
+    manuallySelected.value = [...listIds];
+    manuallyDeselected.value = [...standardListIds.value].filter((id) => !listIds.includes(id));
+  }
+
   function reselectStandardListsOf(player: CreateRoundPlayer): void {
     const ids = standardListIdsOf(player);
     manuallyDeselected.value = manuallyDeselected.value.filter((id) => !ids.includes(id));
@@ -69,6 +75,7 @@ export function useRoundListSelection(selectedPlayers: Ref<CreateRoundPlayer[]>)
     isSelected,
     isLocked,
     setSelected,
+    selectOnly,
     reselectStandardListsOf,
   };
 }

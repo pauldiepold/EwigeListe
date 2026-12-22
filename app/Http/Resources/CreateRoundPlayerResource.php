@@ -20,6 +20,7 @@ class CreateRoundPlayerResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'firstName' => $this->first_name,
             'fullName' => $this->full_name,
             'avatarPath' => $this->avatar_path,
             'groups' => $this->whenLoaded('groups', function () {
