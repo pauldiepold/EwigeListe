@@ -19,10 +19,7 @@ function holderSeparator(index: number, count: number): string {
     <table class="w-full max-w-3xl border-collapse text-left text-sm">
       <tbody>
         <tr v-for="row in rows" :key="row.label" class="border-b border-default last:border-b-0">
-          <td class="py-2 pr-4 text-muted">
-            {{ row.label }}
-            <span v-if="'hint' in row" class="block text-xs">{{ row.hint }}</span>
-          </td>
+          <td class="py-2 pr-4 text-muted">{{ row.label }}</td>
           <td class="w-24 py-2 pr-4 font-semibold text-highlighted">{{ row.value }}</td>
           <td v-if="'holders' in row" class="py-2 text-muted">
             <template v-for="(holder, index) in row.holders" :key="index">

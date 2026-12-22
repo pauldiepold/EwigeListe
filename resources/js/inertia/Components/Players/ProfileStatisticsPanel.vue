@@ -1,37 +1,197 @@
 <script setup lang="ts">
-import { BADGE_STYLES } from '@/Components/Groups/badges';
-import GroupStatisticsTable from '@/Components/Groups/GroupStatisticsTable.vue';
+import { computed } from 'vue';
+import { BADGE_TYPES } from '@/Components/Groups/badges';
+import PointsAverages from '@/Components/Players/PointsAverages.vue';
+import PointsRange from '@/Components/Players/PointsRange.vue';
+import SoloFrequency from '@/Components/Players/SoloFrequency.vue';
+import StatisticsCard from '@/Components/Players/StatisticsCard.vue';
+import StatisticsTile from '@/Components/Players/StatisticsTile.vue';
+import StreakSquares from '@/Components/Players/StreakSquares.vue';
+import WinLossBar from '@/Components/Players/WinLossBar.vue';
+import {
+  formatGames,
+  formatNumber,
+  formatPercent,
+  formatSigned,
+} from '@/Components/Players/statisticsFormat';
+import type { BadgeType, BadgeYear } from '@/types/groups-show';
 import type { ProfileStatistics } from '@/types/players-show';
 
-defineProps<{
+const props = defineProps<{
   profile: ProfileStatistics;
+  badges: BadgeYear[];
   badgeCount: number;
 }>();
+
+const figures = computed(() => props.profile.statistics);
+
+const pointsHint = computed(() => {
+  const points = figures.value?.points.thisMonth ?? 0;
+  return points === 0 ? null : `${formatSigned(points)} in diesem Monat`;
+});
+
+const gamesHints = computed(() => {
+  const { thisMonth = 0, perDay = null } = figures.value?.games ?? {};
+  return [
+    thisMonth > 0 ? `${formatNumber(thisMonth)} in diesem Monat` : null,
+    perDay === null ? null : `${formatNumber(perDay, 2)} pro Tag`,
+  ];
+});
+
+const averages = computed(() => {
+  if (figures.value === null) {
+    return [];
+  }
+  const { points, soli } = figures.value;
+  return [
+    { label: 'pro Sieg', value: points.perWin },
+    { label: 'pro Niederlage', value: points.perLoss },
+    { label: 'pro Spiel', value: points.perGame },
+    ...(soli.total > 0 ? [{ label: 'pro Solo', value: soli.pointsPerSolo }] : []),
+  ];
+});
+
+function badgesOfType(type: BadgeType): number {
+  return props.badges.flatMap((year) => year.months).filter((month) => month[type] !== null).length;
+}
 </script>
 
 <template>
-  <section class="mx-auto max-w-md space-y-6">
-    <template v-if="profile.statistics">
-      <p v-if="badgeCount > 0" class="flex items-center gap-2 text-sm">
-        <span class="text-muted">Abzeichen:</span>
-        <span class="font-semibold text-highlighted">{{ badgeCount }}</span>
-        <UIcon
-          :name="BADGE_STYLES.points.icon"
-          class="size-5"
-          :class="BADGE_STYLES.points.iconClass"
-          aria-hidden="true"
+  <div class="space-y-4">
+    <template v-if="figures">
+      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatisticsTile
+          label="Punktestand"
+          :value="formatNumber(figures.points.total)"
+          :hints="[pointsHint]"
         />
-      </p>
+        <StatisticsTile
+          label="Spiele"
+          :value="formatNumber(figures.games.total)"
+          :hints="gamesHints"
+        />
+        <StatisticsTile
+          label="Gewinnrate"
+          :value="formatPercent(figures.games.winrate)"
+          :hints="[
+            `${formatNumber(figures.games.won)} von ${formatNumber(figures.games.total)} gewonnen`,
+          ]"
+        />
+        <StatisticsTile label="Abzeichen" :value="formatNumber(badgeCount)">
+          <ul v-if="badgeCount > 0" class="mt-1 space-y-0.5 text-xs text-muted">
+            <li v-for="type in BADGE_TYPES" :key="type.key" class="flex items-center gap-1.5">
+              <UIcon :name="type.icon" class="size-4" :class="type.iconClass" aria-hidden="true" />
+              {{ badgesOfType(type.key) }}× {{ type.label }}
+            </li>
+          </ul>
+        </StatisticsTile>
+      </div>
 
-      <GroupStatisticsTable v-for="(rows, index) in profile.statistics" :key="index" :rows="rows" />
+      <div class="grid gap-4 lg:grid-cols-2">
+        <StatisticsCard title="Bilanz">
+          <template #aside>
+            <span class="flex items-center gap-1.5 text-xs text-muted">
+              <span
+                class="h-3 border-l-2 border-dashed border-(--ui-text-highlighted)"
+                aria-hidden="true"
+              />50 %
+            </span>
+          </template>
+          <WinLossBar label="Alle Spiele" :balance="figures.games" />
+          <WinLossBar label="Normalspiele" :balance="figures.normalGames" />
+          <WinLossBar label="Eigene Soli" :balance="figures.soli" />
+          <h3 class="pt-1 text-sm font-semibold text-highlighted">Längste Strähnen</h3>
+          <StreakSquares label="Siege am Stück" :streak="figures.records.winStreak" result="won" />
+          <StreakSquares
+            label="Niederlagen am Stück"
+            :streak="figures.records.loseStreak"
+            result="lost"
+          />
+        </StatisticsCard>
 
-      <div v-if="profile.opportunityCosts">
-        <h2 class="mb-2 font-semibold text-highlighted">Opportunitätskosten:</h2>
-        <GroupStatisticsTable :rows="profile.opportunityCosts" />
+        <StatisticsCard title="Punkte">
+          <h3 class="text-sm font-semibold text-highlighted">Im Schnitt</h3>
+          <PointsAverages :averages="averages" />
+          <h3 class="pt-1 text-sm font-semibold text-highlighted">Spanne</h3>
+          <PointsRange
+            :lowest="figures.records.lowestPoints"
+            :highest="figures.records.highestPoints"
+            :current="figures.points.total"
+          />
+        </StatisticsCard>
+
+        <StatisticsCard title="Soli">
+          <template v-if="figures.soli.total > 0">
+            <SoloFrequency
+              v-if="figures.soli.gamesPerSolo !== null"
+              :games-per-solo="figures.soli.gamesPerSolo"
+            />
+            <div class="grid grid-cols-2 gap-3">
+              <StatisticsTile label="Gespielte Soli" :value="formatNumber(figures.soli.total)" />
+              <StatisticsTile
+                label="Punkte durch Soli"
+                :value="formatSigned(figures.soli.points)"
+              />
+            </div>
+          </template>
+          <p v-else class="text-sm text-muted">Noch kein eigenes Solo gespielt.</p>
+        </StatisticsCard>
+
+        <StatisticsCard title="Meiste Spiele">
+          <div class="grid grid-cols-2 gap-3">
+            <StatisticsTile
+              label="An einem Tag"
+              :value="formatNumber(figures.records.mostGamesDay.value)"
+              :hints="[figures.records.mostGamesDay.period]"
+            />
+            <StatisticsTile
+              label="In einem Monat"
+              :value="formatNumber(figures.records.mostGamesMonth.value)"
+              :hints="[figures.records.mostGamesMonth.period]"
+            />
+          </div>
+        </StatisticsCard>
+
+        <StatisticsCard title="Eingetragene Spiele">
+          <div class="space-y-2 text-sm">
+            <p>
+              <strong class="text-highlighted">{{
+                formatGames(figures.gamesCreated.total)
+              }}</strong>
+              eingetragen<template v-if="figures.gamesCreated.rate !== null"
+                >, das entspricht
+                <strong class="text-highlighted">{{
+                  formatPercent(figures.gamesCreated.rate)
+                }}</strong>
+                der eigenen Spiele</template
+              >.
+            </p>
+            <div
+              v-if="figures.gamesCreated.rate !== null"
+              class="h-2 overflow-hidden rounded-full bg-accented"
+              aria-hidden="true"
+            >
+              <div
+                class="h-full rounded-full bg-secondary"
+                :style="{ width: `${Math.min(figures.gamesCreated.rate, 100)}%` }"
+              />
+            </div>
+            <p class="text-xs text-muted">Eingetragene Spiele inklusive Mehrspielerrunden.</p>
+          </div>
+        </StatisticsCard>
+
+        <StatisticsCard v-if="profile.opportunityCosts" title="Opportunitätskosten">
+          <dl class="grid grid-cols-2 gap-4 text-sm">
+            <div v-for="row in profile.opportunityCosts" :key="row.label">
+              <dt class="text-xs text-muted">{{ row.label }}</dt>
+              <dd class="text-lg font-semibold text-highlighted">{{ row.value }}</dd>
+            </div>
+          </dl>
+        </StatisticsCard>
       </div>
     </template>
     <p v-else class="text-lg text-toned">Statistiken werden ab dem 10. Spiel angezeigt.</p>
 
-    <p class="text-muted">{{ profile.joinedLabel }}</p>
-  </section>
+    <p class="text-sm text-muted">{{ profile.joinedLabel }}</p>
+  </div>
 </template>

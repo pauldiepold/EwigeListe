@@ -40,6 +40,22 @@ layer(base);
   --color-blue-950: #06273b;
 }
 
+/* Gewonnen und verloren in Diagrammen, auf Rot-Grün-Schwäche geprüft; nie ohne Beschriftung einsetzen. */
+@theme inline {
+  --color-won: var(--chart-won);
+  --color-lost: var(--chart-lost);
+}
+
+:root {
+  --chart-won: #1a7f4b;
+  --chart-lost: #f2786b;
+}
+
+.dark {
+  --chart-won: #27a272;
+  --chart-lost: #e0583f;
+}
+
 /* Ab hier passen die Beschriftungen der Navigation in eine Zeile. */
 @theme {
   --breakpoint-lg: 1124px;
