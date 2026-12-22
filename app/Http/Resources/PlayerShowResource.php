@@ -15,12 +15,13 @@ class PlayerShowResource extends JsonResource
     public static $wrap = null;
 
     /**
-     * @return array{id: int, fullName: string, avatarPath: ?string, avatarFullPath: ?string, editableUserId: ?int}
+     * @return array{id: int, firstName: string, fullName: string, avatarPath: ?string, avatarFullPath: ?string, editableUserId: ?int}
      */
     public function toArray(Request $request): array
     {
         return [
             'id' => $this->id,
+            'firstName' => $this->first_name,
             'fullName' => $this->full_name,
             'avatarPath' => $this->avatar_path,
             'avatarFullPath' => $this->avatarFullPath(),

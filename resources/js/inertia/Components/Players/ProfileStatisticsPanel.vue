@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { BADGE_TYPES } from '@/Components/Groups/badges';
 import GamesComposition from '@/Components/Players/GamesComposition.vue';
+import ListDistributions from '@/Components/Players/ListDistributions.vue';
 import PointsAverages from '@/Components/Players/PointsAverages.vue';
 import PointsOrigin from '@/Components/Players/PointsOrigin.vue';
 import PointsRange from '@/Components/Players/PointsRange.vue';
@@ -18,11 +19,14 @@ import {
   formatSigned,
 } from '@/Components/Players/statisticsFormat';
 import type { BadgeType, BadgeYear } from '@/types/groups-show';
-import type { PlayedGames, ProfileStatistics } from '@/types/players-show';
+import type { ListComparison, PlayedGames, ProfileStatistics } from '@/types/players-show';
 
 const props = defineProps<{
   profile: ProfileStatistics;
   playedGames: PlayedGames | null;
+  /** Nur gesetzt, wenn der Vergleich mit der Liste eingeschaltet ist. */
+  listComparison: ListComparison | null;
+  firstName: string;
   badges: BadgeYear[];
   badgeCount: number;
 }>();
@@ -55,6 +59,11 @@ const averages = computed(() => {
   ];
 });
 
+function rankHint(key: keyof ListComparison['ranks']): string | null {
+  const comparison = props.listComparison;
+  return comparison && `Platz ${comparison.ranks[key]} von ${comparison.size}`;
+}
+
 function badgesOfType(type: BadgeType): number {
   return props.badges.flatMap((year) => year.months).filter((month) => month[type] !== null).length;
 }
@@ -67,17 +76,18 @@ function badgesOfType(type: BadgeType): number {
         <StatisticsTile
           label="Punktestand"
           :value="formatNumber(figures.points.total)"
-          :hints="[pointsHint]"
+          :hints="[rankHint('points'), pointsHint]"
         />
         <StatisticsTile
           label="Spiele"
           :value="formatNumber(figures.games.total)"
-          :hints="gamesHints"
+          :hints="[rankHint('games'), ...gamesHints]"
         />
         <StatisticsTile
           label="Gewinnrate"
           :value="formatPercent(figures.games.winrate)"
           :hints="[
+            rankHint('winrate'),
             `${formatNumber(figures.games.won)} von ${formatNumber(figures.games.total)} gewonnen`,
           ]"
         />
@@ -93,22 +103,32 @@ function badgesOfType(type: BadgeType): number {
 
       <div class="grid gap-4 lg:grid-cols-2">
         <StatisticsCard title="Bilanz">
-          <template #aside>
+          <template v-if="listComparison" #aside>
             <span class="flex items-center gap-1.5 text-xs text-muted">
-              <span
-                class="h-3 border-l-2 border-dashed border-(--ui-text-highlighted)"
-                aria-hidden="true"
-              />50 %
+              <span class="h-3 w-1 rounded-full bg-inverted" aria-hidden="true" />Schnitt der Liste
             </span>
           </template>
-          <WinLossBar label="Alle Spiele" :balance="figures.games" />
-          <WinLossBar label="Normalspiele" :balance="figures.normalGames" />
+          <WinLossBar
+            label="Alle Spiele"
+            :balance="figures.games"
+            :list-average="listComparison?.averages.games"
+          />
+          <WinLossBar
+            label="Normalspiele"
+            :balance="figures.normalGames"
+            :list-average="listComparison?.averages.normalGames"
+          />
           <WinLossBar
             v-if="figures.againstSolo"
             label="Gegen ein Solo"
             :balance="figures.againstSolo"
+            :list-average="listComparison?.averages.againstSolo"
           />
-          <WinLossBar label="Eigene Soli" :balance="figures.soli" />
+          <WinLossBar
+            label="Eigene Soli"
+            :balance="figures.soli"
+            :list-average="listComparison?.averages.soli"
+          />
           <template v-if="playedGames && playedGames.recentResults.length > 0">
             <h3 class="pt-1 text-sm font-semibold text-highlighted">Aktuelle Form</h3>
             <RecentForm :results="playedGames.recentResults" />
@@ -138,6 +158,10 @@ function badgesOfType(type: BadgeType): number {
             :highest="figures.records.highestPoints"
             :current="figures.points.total"
           />
+        </StatisticsCard>
+
+        <StatisticsCard v-if="listComparison" title="Platz in der Liste" class="lg:col-span-2">
+          <ListDistributions :comparison="listComparison" :first-name="firstName" />
         </StatisticsCard>
 
         <StatisticsCard title="Soli">

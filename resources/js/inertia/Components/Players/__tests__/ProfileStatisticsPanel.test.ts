@@ -1,8 +1,9 @@
 import { screen } from '@testing-library/vue';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import ProfileStatisticsPanel from '@/Components/Players/ProfileStatisticsPanel.vue';
 import { renderWithUi } from '@/testing/renderWithUi';
-import type { PlayedGames, ProfileKeyFigures } from '@/types/players-show';
+import type { ListComparison, PlayedGames, ProfileKeyFigures } from '@/types/players-show';
 
 const figures: ProfileKeyFigures = {
   points: { total: 412, thisMonth: -18, perGame: 0.32, perWin: 5.12, perLoss: -4.88 },
@@ -35,10 +36,29 @@ const playedGames: PlayedGames = {
   recentResults: [true, false, true, true],
 };
 
-function renderPanel(statistics: ProfileKeyFigures | null): void {
+const listComparison: ListComparison = {
+  size: 54,
+  aboveGames: 50,
+  aboveSoli: 10,
+  ranks: { points: 7, games: 12, winrate: 9 },
+  averages: { games: 49.8, normalGames: 50.1, againstSolo: 45.2, soli: 61.3 },
+  distributions: {
+    winrate: { own: 52, values: [44, 48, 52, 55], rank: 2 },
+    pointsPerGame: { own: 0.32, values: [-0.5, 0.32, 0.6], rank: 2 },
+    gamesPerSolo: { own: 31, values: [20, 31, 40], rank: 2 },
+    games: { own: 1284, values: [60, 1284, 3000], rank: 2 },
+  },
+};
+
+function renderPanel(
+  statistics: ProfileKeyFigures | null,
+  comparison: ListComparison | null = null,
+): void {
   renderWithUi(ProfileStatisticsPanel, {
     profile: { joinedLabel: 'Registriert seit dem 14.03.2019', statistics, opportunityCosts: null },
     playedGames: statistics ? playedGames : null,
+    listComparison: comparison,
+    firstName: 'Jonas',
     badges: [],
     badgeCount: 0,
   });
@@ -92,6 +112,37 @@ describe('ProfileStatisticsPanel', () => {
 
     expect(section('Soli')).toContain('Noch kein eigenes Solo gespielt.');
     expect(section('Punkte')).not.toContain('pro Solo');
+  });
+
+  it('zeigt ohne eingeschalteten Vergleich weder Plätze noch Schnitt', () => {
+    renderPanel(figures);
+
+    expect(screen.queryByText(/^Platz \d+ von/)).toBeNull();
+    expect(section('Bilanz')).not.toContain('Schnitt');
+    expect(screen.queryByRole('region', { name: 'Platz in der Liste' })).toBeNull();
+  });
+
+  it('zeigt im Vergleich Plätze, Schnitt und Verteilung', async () => {
+    renderPanel(figures, listComparison);
+
+    expect(screen.getByText('Platz 7 von 54')).toBeTruthy();
+    expect(section('Bilanz')).toContain('Schnitt 45,2 %');
+    expect(section('Platz in der Liste')).toContain('Platz 2 von 4 mit 52,0 % gewonnenen Spielen.');
+
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Spiele bis Solo' }));
+
+    expect(section('Platz in der Liste')).toContain('Platz 2 von 3 mit einem Solo alle 31 Spiele.');
+    expect(section('Platz in der Liste')).toContain('mehr als 10 eigenen Soli');
+  });
+
+  it('bietet eine Verteilung ohne eigenen Wert nicht an', () => {
+    renderPanel(figures, {
+      ...listComparison,
+      distributions: { ...listComparison.distributions, gamesPerSolo: null },
+    });
+
+    expect(screen.queryByRole('button', { name: 'Spiele bis Solo' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Gewinnrate' })).toBeTruthy();
   });
 
   it('zeigt unter zehn Spielen nur den Hinweis', () => {

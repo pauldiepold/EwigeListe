@@ -55,6 +55,35 @@ export type PlayedGames = {
   recentResults: boolean[];
 };
 
+/** Werte aller verglichenen Personen, aufsteigend sortiert, samt eigenem Wert und Platz. */
+export type ListDistribution = {
+  own: number;
+  values: number[];
+  rank: number;
+};
+
+/** Vergleich mit allen Personen der Liste, die mehr als `aboveGames` Spiele haben. */
+export type ListComparison = {
+  size: number;
+  aboveGames: number;
+  /** Werte zu Soli vergleichen nur Personen mit mehr als so vielen Soli. */
+  aboveSoli: number;
+  ranks: { points: number; games: number; winrate: number };
+  /** Durchschnittliche Gewinnraten; jede Person zählt gleich viel. */
+  averages: {
+    games: number | null;
+    normalGames: number | null;
+    againstSolo: number | null;
+    soli: number | null;
+  };
+  distributions: {
+    winrate: ListDistribution | null;
+    pointsPerGame: ListDistribution | null;
+    gamesPerSolo: ListDistribution | null;
+    games: ListDistribution | null;
+  };
+};
+
 export type ProfileChartPayload = GamesChartPayload & {
   dates: string[];
   points: number[];
@@ -63,6 +92,7 @@ export type ProfileChartPayload = GamesChartPayload & {
 export type PlayerShowProps = {
   player: {
     id: number;
+    firstName: string;
     fullName: string;
     avatarPath: string | null;
     avatarFullPath: string | null;
@@ -72,6 +102,8 @@ export type PlayerShowProps = {
   selectedGroupId: number;
   profile: ProfileStatistics;
   playedGames: PlayedGames | null;
+  /** `null` bei zu wenigen Spielen oder zu wenigen vergleichbaren Personen. */
+  listComparison: ListComparison | null;
   badges: BadgeYear[];
   badgeCount: number;
   rounds: PaginatedRoundArchiveRows;
