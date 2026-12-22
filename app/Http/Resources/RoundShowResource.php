@@ -70,39 +70,9 @@ class RoundShowResource extends JsonResource
     {
         return $players->map(fn (Player $player): array => [
             'id' => $player->id,
-            'displayName' => $this->displayName($player, $players),
+            'displayName' => $player->displayNameAmong($players),
             'avatarPath' => $player->avatar_path,
         ])->values()->all();
-    }
-
-    /**
-     * Der Vorname genügt, solange ihn am Tisch niemand teilt. Sonst folgt der Nachname, gekürzt auf so viele Buchstaben,
-     * bis er sich von denen mit gleichem Vornamen unterscheidet („Paul Di.“, „Paul Dö.“).
-     *
-     * @param  Collection<int, Player>  $players
-     */
-    private function displayName(Player $player, Collection $players): string
-    {
-        $otherLastNames = $players
-            ->filter(fn (Player $other): bool => $other->id !== $player->id && mb_strtolower($other->first_name) === mb_strtolower($player->first_name))
-            ->map(fn (Player $other): string => mb_strtolower($other->last_name));
-
-        if ($otherLastNames->isEmpty()) {
-            return $player->first_name;
-        }
-
-        $lastName = mb_strtolower($player->last_name);
-        $length = mb_strlen($player->last_name);
-
-        for ($prefixLength = 1; $prefixLength < $length; $prefixLength++) {
-            $prefix = mb_substr($lastName, 0, $prefixLength);
-
-            if ($otherLastNames->every(fn (string $other): bool => ! str_starts_with($other, $prefix))) {
-                return $player->first_name.' '.mb_substr($player->last_name, 0, $prefixLength).'.';
-            }
-        }
-
-        return $player->full_name;
     }
 
     /**

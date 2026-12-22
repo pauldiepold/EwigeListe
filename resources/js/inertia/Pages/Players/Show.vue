@@ -5,6 +5,7 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import ProfileBadgeCalendar from '@/Components/Players/ProfileBadgeCalendar.vue';
 import ProfileCharts from '@/Components/Players/ProfileCharts.vue';
 import ProfileStatisticsPanel from '@/Components/Players/ProfileStatisticsPanel.vue';
+import ProfileTableStatistics from '@/Components/Players/ProfileTableStatistics.vue';
 import RoundArchive from '@/Components/Rounds/RoundArchive.vue';
 import ListSelect from '@/Components/Ui/ListSelect.vue';
 import { useRoundArchiveVisit } from '@/composables/useRoundArchiveVisit';
@@ -23,6 +24,7 @@ const title = computed(() => `Profil von ${props.player.fullName}`);
 
 const tabs = [
   { label: 'Statistiken', icon: 'i-lucide-user', value: 'statistiken' },
+  { label: 'Am Tisch', icon: 'i-lucide-users', value: 'am-tisch' },
   { label: 'Graphen', icon: 'i-lucide-chart-area', value: 'graphen' },
   { label: 'Abzeichen', icon: 'i-lucide-award', value: 'abzeichen' },
   { label: 'Rundenarchiv', icon: 'i-lucide-history', value: 'rundenarchiv' },
@@ -127,6 +129,17 @@ const { onArchivePageChange, onArchiveSortChange } = useRoundArchiveVisit(
         :badges="badges"
         :badge-count="badgeCount"
       />
+
+      <template v-else-if="activeTab === 'am-tisch'">
+        <ProfileTableStatistics
+          v-if="profile.statistics"
+          :key="selectedGroupId"
+          :statistics="tableStatistics"
+          :first-name="player.firstName"
+          :is-own-profile="isOwnProfile"
+        />
+        <p v-else class="text-lg text-toned">Statistiken werden ab dem 10. Spiel angezeigt.</p>
+      </template>
 
       <template v-else-if="activeTab === 'graphen'">
         <ProfileCharts
