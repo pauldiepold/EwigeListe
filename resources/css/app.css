@@ -63,7 +63,30 @@ layer(base);
   --breakpoint-lg: 1124px;
 }
 
+/*
+  Höhe des sichtbaren Bereichs. In der installierten App zählt Chrome auf Android die Statusleiste
+  bei `100dvh` mit, die Seite wäre rund 57px zu hoch und ihr unteres Ende abgeschnitten. Dort gilt
+  deshalb die Höhe des Elternelements. Im Browser bleibt `100dvh`: Nur das wächst mit, wenn die
+  Adressleiste verschwindet.
+*/
+:root {
+  --app-height: 100dvh;
+}
+
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  :root {
+    --app-height: 100%;
+  }
+}
+
 @layer base {
+  /* Bezugshöhe für `--app-height: 100%`. */
+  html,
+  body,
+  #app {
+    height: 100%;
+  }
+
   /* Tailwind 4 nimmt sonst `currentcolor` für Rahmen ohne eigene Farbe. */
   *,
   ::after,
