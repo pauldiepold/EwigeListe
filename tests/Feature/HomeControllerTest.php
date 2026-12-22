@@ -187,6 +187,7 @@ class HomeControllerTest extends TestCase
         $user = User::factory()->create();
         $this->actingAs($user);
         [$anna, $ben, $cleo, $dora] = Player::factory()->count(4)->create();
+        Group::findOrFail(Group::EWIGE_LISTE_ID)->addPlayer($anna);
 
         $this->listGameAt(now()->subDays(2), [$anna->id => 9, $ben->id => 5, $cleo->id => 5, $user->player_id => -19]);
         $this->listGameAt(now()->subDays(3), [$anna->id => 1, $dora->id => 2]);
@@ -206,7 +207,7 @@ class HomeControllerTest extends TestCase
                     'playerId' => $anna->id,
                     'firstName' => $anna->first_name,
                     'avatarPath' => null,
-                    'path' => "/profil/{$anna->id}",
+                    'path' => "/profil/{$anna->id}/1",
                     'points' => 10,
                     'isOwn' => false,
                 ])
@@ -218,7 +219,7 @@ class HomeControllerTest extends TestCase
                 ->where('month.standings.3.isOwn', true)
                 ->where('month.mostGames', [
                     'value' => 2,
-                    'holders' => [['firstName' => $anna->first_name, 'path' => "/profil/{$anna->id}"]],
+                    'holders' => [['firstName' => $anna->first_name, 'path' => "/profil/{$anna->id}/1"]],
                 ])
                 ->where('month.previousWinner', null)
             );

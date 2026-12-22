@@ -4,10 +4,10 @@ import { BADGE_STYLES, monthName } from '@/Components/Groups/badges';
 import RecordHolders from '@/Components/Groups/RecordHolders.vue';
 import { formatGames, formatNumber } from '@/Components/Players/statisticsFormat';
 import ProfileLink from '@/Components/Ui/ProfileLink.vue';
-import type { HomeMonth } from '@/types/home';
+import type { GroupMonth } from '@/types/groups-show';
 
 const props = defineProps<{
-  month: HomeMonth;
+  month: GroupMonth;
 }>();
 
 const title = computed(() => {

@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/vue';
 import { describe, expect, it } from 'vitest';
-import RecordsTable from '@/Components/Groups/RecordsTable.vue';
+import RecordsSection from '@/Components/Groups/RecordsSection.vue';
 import { renderWithUi } from '@/testing/renderWithUi';
 import type { RecordRow } from '@/types/groups-show';
 
@@ -19,15 +19,20 @@ function rowTexts(): string[] {
     .map((row) => (row.textContent ?? '').replace(/\s+/g, ' ').trim());
 }
 
-describe('RecordsTable', () => {
-  it('stellt höchsten und niedrigsten Wert nebeneinander und listet den Rest einzeln', () => {
-    renderWithUi(RecordsTable, { records });
+describe('RecordsSection', () => {
+  it('stellt höchsten und niedrigsten Wert gegenüber, auch wenn einer fehlt', () => {
+    renderWithUi(RecordsSection, { records });
 
     expect(rowTexts()).toEqual([
       'Höchste Niedrigste',
-      'Punktzahl –−563 Lena',
-      'Gewinnrate 63,9 % Jonas40,0 % Felix',
-      'Meiste Spiele 1.913 Lena, Max und Tim',
+      expect.stringMatching(/^Punktzahl ?L? ?−563 ?Lena$/),
+      expect.stringMatching(/^J? ?63,9 % ?Jonas ?Gewinnrate ?F? ?40,0 % ?Felix$/),
     ]);
+  });
+
+  it('nennt bei einem geteilten Rekord alle, die ihn halten', () => {
+    renderWithUi(RecordsSection, { records });
+
+    expect(screen.getByText('Lena, Max, Tim')).toBeTruthy();
   });
 });

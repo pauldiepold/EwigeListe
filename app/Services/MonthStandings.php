@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
 /**
- * Punktestand einer Liste im laufenden Monat für die Startseite. Solange im neuen Monat noch
+ * Punktestand einer Liste im laufenden Monat. Solange im neuen Monat noch
  * niemand gespielt hat, gilt der letzte Monat mit Spielen.
  */
 class MonthStandings
@@ -48,15 +48,18 @@ class MonthStandings
             ->selectRaw('COUNT(*) AS games, COUNT(DISTINCT round_id) AS rounds')
             ->first();
         $results = $this->resultsByPlayer($group, $month);
-        $players = Player::with('user')->findMany($results->pluck('player_id'))->keyBy('id');
+        $players = Player::with('user')
+            ->withExists(['profiles as is_member' => fn (Builder $query) => $query->where('group_id', $group->id)])
+            ->findMany($results->pluck('player_id'))
+            ->keyBy('id');
 
         return [
             'year' => $month->year,
             'month' => $month->month,
             'gamesCount' => (int) $counts->games,
             'roundsCount' => (int) $counts->rounds,
-            'standings' => $this->standings($results, $players, $viewer),
-            'mostGames' => $this->mostGames($results, $players, $viewer),
+            'standings' => $this->standings($results, $players, $group, $viewer),
+            'mostGames' => $this->mostGames($results, $players, $group, $viewer),
             'previousWinner' => $this->winnerOf($group, $month->subMonth(), $viewer),
         ];
     }
@@ -108,7 +111,7 @@ class MonthStandings
      * @param  EloquentCollection<int, Player>  $players
      * @return list<array{rank: int, playerId: int, firstName: string, avatarPath: ?string, path: ?string, points: int, isOwn: bool}>
      */
-    private function standings(Collection $results, EloquentCollection $players, User $viewer): array
+    private function standings(Collection $results, EloquentCollection $players, Group $group, User $viewer): array
     {
         return $results
             ->filter(fn (object $result, int $index): bool => $index < self::TOP_PLACES || $result->player_id === $viewer->player_id)
@@ -117,7 +120,7 @@ class MonthStandings
                 'playerId' => $result->player_id,
                 'firstName' => $players[$result->player_id]->first_name,
                 'avatarPath' => $players[$result->player_id]->avatar_path,
-                'path' => $players[$result->player_id]->pathFor($viewer),
+                'path' => $this->profilePath($players[$result->player_id], $group, $viewer),
                 'points' => $result->points,
                 'isOwn' => $result->player_id === $viewer->player_id,
             ])
@@ -130,7 +133,7 @@ class MonthStandings
      * @param  EloquentCollection<int, Player>  $players
      * @return array{value: int, holders: list<array{firstName: string, path: ?string}>}
      */
-    private function mostGames(Collection $results, EloquentCollection $players, User $viewer): array
+    private function mostGames(Collection $results, EloquentCollection $players, Group $group, User $viewer): array
     {
         $highest = (int) $results->max('games');
 
@@ -140,11 +143,19 @@ class MonthStandings
                 ->where('games', $highest)
                 ->map(fn (object $result): array => [
                     'firstName' => $players[$result->player_id]->first_name,
-                    'path' => $players[$result->player_id]->pathFor($viewer),
+                    'path' => $this->profilePath($players[$result->player_id], $group, $viewer),
                 ])
                 ->values()
                 ->all(),
         ];
+    }
+
+    /**
+     * Wer die Liste verlassen hat, hat dort kein Profil mehr.
+     */
+    private function profilePath(Player $player, Group $group, User $viewer): ?string
+    {
+        return $player->pathFor($viewer, $player->is_member ? $group : null);
     }
 
     /**

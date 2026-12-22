@@ -10,6 +10,7 @@ use App\Http\Resources\GroupStatisticsResource;
 use App\Http\Toast;
 use App\Models\Group;
 use App\Services\GamesChartSeries;
+use App\Services\MonthStandings;
 use App\Services\RoundArchive;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -55,6 +56,7 @@ class GroupController extends Controller
         Request $request,
         RoundArchive $roundArchive,
         GamesChartSeries $gamesChartSeries,
+        MonthStandings $monthStandings,
         ?Group $group = null,
     ): Response {
         $group ??= Group::findOrFail(Group::EWIGE_LISTE_ID);
@@ -68,6 +70,7 @@ class GroupController extends Controller
             'group' => new GroupShowResource($group),
             'members' => GroupMemberResource::collection($group->profiles->sortByDesc('games')->values())->resolve($request),
             'statistics' => new GroupStatisticsResource($group),
+            'month' => fn (): ?array => $monthStandings->forGroup($group, $request->user()),
             'badges' => new BadgesResource($group->badges),
             ...$archive,
             'hasGamesChart' => $hasGamesChart,

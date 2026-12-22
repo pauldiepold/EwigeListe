@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Badge;
+use App\Models\Game;
 use App\Models\Group;
 use App\Models\Player;
 use App\Models\Profile;
@@ -87,6 +88,50 @@ class GroupShowTest extends TestCase
                 ->where('statistics.records.0.value', 4)
                 ->has('statistics.stats', 3)
             );
+    }
+
+    #[Test]
+    public function the_month_only_counts_games_of_this_list(): void
+    {
+        $this->travelTo('2026-12-22 20:00:00');
+        $group = Group::factory()->create();
+        $anna = $this->memberOf($group, []);
+        $this->scoredGameIn($group, $anna, 7);
+        $this->scoredGameIn(Group::factory()->create(), $anna, 50);
+
+        $this->get(route('groups.show', $group))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('month.month', 12)
+                ->where('month.gamesCount', 1)
+                ->has('month.standings', 1)
+                ->where('month.standings.0.points', 7)
+                ->where('month.standings.0.path', "/profil/{$anna->id}/{$group->id}")
+            );
+    }
+
+    #[Test]
+    public function the_month_links_people_who_left_the_list_to_their_general_profile(): void
+    {
+        $group = Group::factory()->create();
+        $anna = $this->memberOf($group, []);
+        $this->scoredGameIn($group, $anna, 7);
+        $group->players()->detach($anna);
+
+        $this->get(route('groups.show', $group))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('month.standings.0.path', "/profil/{$anna->id}")
+                ->where('month.mostGames.holders.0.path', "/profil/{$anna->id}")
+            );
+    }
+
+    #[Test]
+    public function a_list_without_games_has_no_month(): void
+    {
+        $this->get(route('groups.show', Group::factory()->create()))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('month', null));
     }
 
     #[Test]
@@ -245,5 +290,17 @@ class GroupShowTest extends TestCase
         return Round::factory()->count($count)->create()
             ->each(fn (Round $round) => $round->groups()->attach($group))
             ->all();
+    }
+
+    private function scoredGameIn(Group $group, Player $player, int $points): void
+    {
+        $round = Round::factory()->create();
+        $round->groups()->attach($group);
+        Game::factory()->create(['round_id' => $round->id])->players()->attach($player, [
+            'points' => $points,
+            'won' => true,
+            'soloist' => false,
+            'misplayed' => false,
+        ]);
     }
 }

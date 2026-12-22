@@ -1,20 +1,22 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { Link, usePage } from '@inertiajs/vue3';
-import { RECORD_PAIRS } from '@/Components/Groups/recordPairs';
-import RecordSide from '@/Components/Home/RecordSide.vue';
-import RecordTile from '@/Components/Home/RecordTile.vue';
-import { ewigeListe } from '@/routes';
+import RecordSide from '@/Components/Groups/RecordSide.vue';
+import RecordTile from '@/Components/Groups/RecordTile.vue';
 import type { RecordKey, RecordRow } from '@/types/groups-show';
 
 const props = defineProps<{
   records: RecordRow[];
 }>();
 
-type Tile = { label: string; record: RecordRow };
+/** Rekorde, bei denen höchster und niedrigster Wert nebeneinander stehen. */
+const RECORD_PAIRS: Array<{ label: string; highest: RecordKey; lowest: RecordKey }> = [
+  { label: 'Punktzahl', highest: 'highestPoints', lowest: 'lowestPoints' },
+  { label: 'Gewinnrate', highest: 'highestWinrate', lowest: 'lowestWinrate' },
+  { label: 'Solo-Gewinnrate', highest: 'highestSoloWinrate', lowest: 'lowestSoloWinrate' },
+  { label: 'Spiele bis Solo', highest: 'mostGamesPerSolo', lowest: 'fewestGamesPerSolo' },
+];
 
-const page = usePage();
-const isAuthenticated = computed(() => page.props.auth.user !== null);
+type Tile = { label: string; record: RecordRow };
 
 function recordOf(key: RecordKey): RecordRow | null {
   return props.records.find((record) => record.key === key) ?? null;
@@ -56,14 +58,7 @@ const mostGames = computed(() =>
   <section>
     <div class="mb-3 flex items-center justify-between gap-3">
       <h2 class="text-xl font-semibold text-highlighted">Rekorde</h2>
-      <Link
-        v-if="isAuthenticated"
-        :href="ewigeListe.url()"
-        class="flex items-center gap-0.5 text-sm font-semibold text-toned hover:text-highlighted"
-      >
-        Ewige Liste
-        <UIcon name="i-lucide-chevron-right" class="size-4" aria-hidden="true" />
-      </Link>
+      <slot name="aside" />
     </div>
 
     <div class="grid gap-2 md:grid-cols-2 md:gap-4">
