@@ -14,7 +14,7 @@ Staging deployt nur manuell: ohne Rückfrage, wenn `implement` ein größeres Fe
 
 ## Lokale Datenbank
 
-`./db-sync.sh` (Git Bash) holt den neuesten Prod-Dump per FTP (Zugang über `FTP_*` in `.env`), legt die lokale Datenbank aus `.env` neu an, importiert ihn, ruft `migrate` auf und danach die Befehle aus `nachImport` in `.claude/projekt.json`. Es läuft nur bei `APP_ENV=local`. Ohne `mysql` im PATH importiert es per `docker exec` in den MySQL-Container auf `DB_PORT`; der gehört allen Laravel-Repos gemeinsam und wird im Home Repo unter `lokal/` verwaltet. Läuft er nicht, bricht das Skript vor dem Download mit Hinweis ab.
+`./db-sync.sh` (Git Bash) holt den neuesten Prod-Dump per SSH (`DUMP_SSH_HOST`, `DUMP_SSH_PATH` in `.env`) oder sonst per FTP (`FTP_*`), legt die lokale Datenbank aus `.env` neu an, importiert ihn, ruft `migrate` auf und danach die Befehle aus `nachImport` in `.claude/projekt.json`. Mit `--uploads` holt es per SSH auch die Verzeichnisse aus `uploads` in `.claude/projekt.json`. Es läuft nur bei `APP_ENV=local`. Ohne `mysql` im PATH importiert es per `docker exec` in den MySQL-Container auf `DB_PORT`; der gehört allen Laravel-Repos gemeinsam und wird im Home Repo unter `lokal/` verwaltet. Läuft er nicht, bricht das Skript vor dem Download mit Hinweis ab.
 
 ## Herd-Workspaces
 
