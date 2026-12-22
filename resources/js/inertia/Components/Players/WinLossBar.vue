@@ -36,9 +36,6 @@ defineProps<{
           :style="{ flexGrow: balance.lost }"
         />
         <span
-          class="absolute -inset-y-1 left-1/2 border-l-2 border-dashed border-(--ui-text-highlighted)"
-        />
-        <span
           v-if="listAverage != null"
           class="absolute -inset-y-1.5 w-1 -translate-x-1/2 rounded-full bg-inverted ring-2 ring-(--ui-bg)"
           :style="{ left: `${listAverage}%` }"

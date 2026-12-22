@@ -103,19 +103,10 @@ function badgesOfType(type: BadgeType): number {
 
       <div class="grid gap-4 lg:grid-cols-2">
         <StatisticsCard title="Bilanz">
-          <template #aside>
-            <div class="flex flex-wrap gap-x-4 text-xs text-muted">
-              <span v-if="listComparison" class="flex items-center gap-1.5">
-                <span class="h-3 w-1 rounded-full bg-inverted" aria-hidden="true" />Schnitt der
-                Liste
-              </span>
-              <span class="flex items-center gap-1.5">
-                <span
-                  class="h-3 border-l-2 border-dashed border-(--ui-text-highlighted)"
-                  aria-hidden="true"
-                />50 %
-              </span>
-            </div>
+          <template v-if="listComparison" #aside>
+            <span class="flex items-center gap-1.5 text-xs text-muted">
+              <span class="h-3 w-1 rounded-full bg-inverted" aria-hidden="true" />Schnitt der Liste
+            </span>
           </template>
           <WinLossBar
             label="Alle Spiele"
