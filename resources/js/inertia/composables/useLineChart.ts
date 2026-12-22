@@ -1,5 +1,6 @@
 import { computed, inject, onBeforeUnmount, ref, watch, type Ref } from 'vue';
 import Chart from 'chart.js/auto';
+import { dateAxisTicks } from '@/composables/dateAxisTicks';
 import { inertiaColorModeKey } from '@/composables/inertiaColorMode';
 import type { LineChartSeries } from '@/types/charts';
 
@@ -60,6 +61,7 @@ export function useLineChart(
 
     try {
       const palette = chartPalette(isDark.value);
+      const dateTicks = dateAxisTicks(data.labels);
 
       destroyChart();
 
@@ -87,8 +89,17 @@ export function useLineChart(
           maintainAspectRatio: false,
           scales: {
             x: {
+              afterBuildTicks: (axis) => {
+                if (dateTicks) {
+                  axis.ticks = dateTicks.map(({ index }) => ({ value: index }));
+                }
+              },
               ticks: {
                 maxTicksLimit: 10,
+                maxRotation: 0,
+                callback: (value) =>
+                  dateTicks?.find(({ index }) => index === value)?.label ??
+                  data.labels[Number(value)],
                 color: palette.tickColor,
               },
               grid: {

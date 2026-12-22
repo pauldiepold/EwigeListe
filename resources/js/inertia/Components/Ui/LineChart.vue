@@ -5,6 +5,8 @@ import type { LineChartSeries } from '@/types/charts';
 
 const props = defineProps<{
   series: LineChartSeries;
+  /** Ohne eigenen Rahmen und niedriger, für den Einsatz in einer Karte. */
+  embedded?: boolean;
 }>();
 
 const canvasRef = ref<HTMLCanvasElement | null>(null);
@@ -21,11 +23,14 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="mx-auto max-w-3xl rounded border border-default bg-elevated p-4">
+  <div :class="{ 'mx-auto max-w-3xl rounded border border-default bg-elevated p-4': !embedded }">
     <p v-if="error" class="mb-3 text-sm text-error">{{ error }}</p>
     <div
-      class="h-[360px] transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none"
-      :class="surfaceEntered ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'"
+      class="transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none"
+      :class="[
+        embedded ? 'h-48' : 'h-[360px]',
+        surfaceEntered ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0',
+      ]"
     >
       <canvas ref="canvasRef" />
     </div>

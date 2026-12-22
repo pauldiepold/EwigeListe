@@ -3,7 +3,7 @@ import ProfileLink from '@/Components/Ui/ProfileLink.vue';
 import type { RecordHolder } from '@/types/groups-show';
 
 defineProps<{
-  holders: RecordHolder[];
+  holders: Array<Pick<RecordHolder, 'firstName' | 'path'>>;
 }>();
 
 function separator(index: number, count: number): string {

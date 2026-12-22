@@ -2,27 +2,19 @@
 import { computed } from 'vue';
 import RecordHolders from '@/Components/Groups/RecordHolders.vue';
 import { formatRecord } from '@/Components/Groups/recordFormat';
+import { PAIRED_KEYS, RECORD_PAIRS } from '@/Components/Groups/recordPairs';
 import type { RecordKey, RecordRow } from '@/types/groups-show';
 
 const props = defineProps<{
   records: RecordRow[];
 }>();
 
-/** Gegenstücke stehen nebeneinander, alle übrigen Rekorde darunter in eigenen Zeilen. */
-const PAIRS: Array<{ label: string; highest: RecordKey; lowest: RecordKey }> = [
-  { label: 'Punktzahl', highest: 'highestPoints', lowest: 'lowestPoints' },
-  { label: 'Gewinnrate', highest: 'highestWinrate', lowest: 'lowestWinrate' },
-  { label: 'Solo-Gewinnrate', highest: 'highestSoloWinrate', lowest: 'lowestSoloWinrate' },
-  { label: 'Spiele bis Solo', highest: 'mostGamesPerSolo', lowest: 'fewestGamesPerSolo' },
-];
-const PAIRED_KEYS = PAIRS.flatMap((pair) => [pair.highest, pair.lowest]);
-
 function recordOf(key: RecordKey): RecordRow | null {
   return props.records.find((record) => record.key === key) ?? null;
 }
 
 const pairs = computed(() =>
-  PAIRS.map(({ label, highest, lowest }) => ({
+  RECORD_PAIRS.map(({ label, highest, lowest }) => ({
     label,
     cells: [recordOf(highest), recordOf(lowest)],
   })).filter(({ cells }) => cells.some((cell) => cell !== null)),

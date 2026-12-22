@@ -1,42 +1,36 @@
 <script setup lang="ts">
-import { Deferred, Head } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import { Head, usePage } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
-import GamesChart from '@/Components/Groups/GamesChart.vue';
-import GamesChartLoading from '@/Components/Groups/GamesChartLoading.vue';
-import GroupStatisticsTable from '@/Components/Groups/GroupStatisticsTable.vue';
-import RecordsTable from '@/Components/Groups/RecordsTable.vue';
 import CurrentRoundsSection from '@/Components/Home/CurrentRoundsSection.vue';
+import GamesSection from '@/Components/Home/GamesSection.vue';
+import GuestWelcome from '@/Components/Home/GuestWelcome.vue';
+import LastRoundsSection from '@/Components/Home/LastRoundsSection.vue';
+import MonthSection from '@/Components/Home/MonthSection.vue';
+import RecordsSection from '@/Components/Home/RecordsSection.vue';
 import type { HomeProps } from '@/types/home';
 
 defineProps<HomeProps>();
+
+const page = usePage();
+const isAuthenticated = computed(() => page.props.auth.user !== null);
 </script>
 
 <template>
   <Head title="Startseite" />
 
   <AppLayout>
-    <CurrentRoundsSection :rounds="currentRounds" />
+    <div class="space-y-8">
+      <GuestWelcome v-if="!isAuthenticated" />
+      <CurrentRoundsSection v-if="currentRounds.length > 0" :rounds="currentRounds" />
+      <LastRoundsSection v-else-if="lastRounds.length > 0" :rounds="lastRounds" />
 
-    <section class="mb-8">
-      <h2 class="mb-4 text-xl font-semibold text-highlighted">Rekorde</h2>
-      <RecordsTable :records="group.records" />
-    </section>
+      <div class="grid gap-8 md:gap-4" :class="{ 'md:grid-cols-[3fr_5fr]': month }">
+        <MonthSection v-if="month" :month="month" />
+        <GamesSection :stats="group.stats" :chart-data="homeGamesChart" class="min-w-0" />
+      </div>
 
-    <section class="mb-8">
-      <h2 class="mb-4 text-xl font-semibold text-highlighted">Statistiken</h2>
-      <GroupStatisticsTable :rows="group.stats" />
-    </section>
-
-    <section>
-      <h2 class="mb-4 text-xl font-semibold text-highlighted">Anzahl der Spiele</h2>
-
-      <Deferred data="homeGamesChart">
-        <template #fallback>
-          <GamesChartLoading />
-        </template>
-
-        <GamesChart v-if="homeGamesChart" :chart-data="homeGamesChart" />
-      </Deferred>
-    </section>
+      <RecordsSection v-if="group.records.length > 0" :records="group.records" />
+    </div>
   </AppLayout>
 </template>

@@ -4,7 +4,7 @@ import RecordsTable from '@/Components/Groups/RecordsTable.vue';
 import { renderWithUi } from '@/testing/renderWithUi';
 import type { RecordRow } from '@/types/groups-show';
 
-const holder = (firstName: string) => ({ firstName, path: null });
+const holder = (firstName: string) => ({ firstName, avatarPath: null, path: null });
 
 const records: RecordRow[] = [
   { key: 'mostGames', label: 'Meiste Spiele', value: 1913, isPercentage: false, holders: [holder('Lena'), holder('Max'), holder('Tim')] }, // prettier-ignore

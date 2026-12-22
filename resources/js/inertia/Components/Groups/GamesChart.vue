@@ -5,6 +5,8 @@ import type { GamesChartPayload } from '@/types/groups-show';
 
 const props = defineProps<{
   chartData: GamesChartPayload;
+  /** Ohne eigenen Rahmen und niedriger, für den Einsatz in einer Karte. */
+  embedded?: boolean;
 }>();
 
 const series = computed(() => ({
@@ -14,5 +16,5 @@ const series = computed(() => ({
 </script>
 
 <template>
-  <LineChart :series="series" />
+  <LineChart :series="series" :embedded="embedded" />
 </template>
