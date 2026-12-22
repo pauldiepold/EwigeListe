@@ -2,6 +2,8 @@ import type { ArchiveSort, PaginatedRoundArchiveRows } from '@/types/rounds-inde
 
 export type RecordHolder = {
   firstName: string;
+  /** Für Gäste immer `null`. */
+  avatarPath: string | null;
   path: string | null;
 };
 
@@ -34,6 +36,7 @@ export type StatRow = {
 };
 
 export type GroupStatRow = {
+  key: 'totalGames' | 'pointsPerGame' | 'gamesPerRound';
   label: string;
   value: number;
 };

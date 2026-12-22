@@ -31,8 +31,8 @@ class GroupStatisticsTest extends TestCase
                     'value' => 12,
                     'isPercentage' => false,
                     'holders' => [
-                        ['firstName' => 'Anna', 'path' => "/profil/{$anna->id}/1"],
-                        ['firstName' => 'Ben', 'path' => "/profil/{$ben->id}/1"],
+                        ['firstName' => 'Anna', 'avatarPath' => null, 'path' => "/profil/{$anna->id}/1"],
+                        ['firstName' => 'Ben', 'avatarPath' => null, 'path' => "/profil/{$ben->id}/1"],
                     ],
                 ])
             );
@@ -90,9 +90,9 @@ class GroupStatisticsTest extends TestCase
         $this->get(route('index'))
             ->assertInertia(fn (Assert $page) => $page
                 ->where('group.stats', [
-                    ['label' => 'Spiele insgesamt', 'value' => 3],
-                    ['label' => '∅ Punktzahl pro Spiel', 'value' => 5],
-                    ['label' => '∅ Anzahl Spiele pro Runde', 'value' => 1],
+                    ['key' => 'totalGames', 'label' => 'Spiele insgesamt', 'value' => 3],
+                    ['key' => 'pointsPerGame', 'label' => '∅ Punktzahl pro Spiel', 'value' => 5],
+                    ['key' => 'gamesPerRound', 'label' => '∅ Anzahl Spiele pro Runde', 'value' => 1],
                 ])
             );
     }

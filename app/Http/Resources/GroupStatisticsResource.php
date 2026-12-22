@@ -15,7 +15,9 @@ class GroupStatisticsResource extends JsonResource
     public static $wrap = null;
 
     /**
-     * @return array{records: list<array{key: string, label: string, value: float, isPercentage: bool, holders: list<array{firstName: string, path: ?string}>}>, stats: list<array{label: string, value: int|float}>}
+     * Avatare nur für Angemeldete: Die Startseite zeigt die Rekorde auch Gästen.
+     *
+     * @return array{records: list<array{key: string, label: string, value: float, isPercentage: bool, holders: list<array{firstName: string, avatarPath: ?string, path: ?string}>}>, stats: list<array{key: string, label: string, value: int|float}>}
      */
     public function toArray(Request $request): array
     {
@@ -27,13 +29,14 @@ class GroupStatisticsResource extends JsonResource
                 'isPercentage' => $record['isPercentage'],
                 'holders' => $record['profiles']->map(fn (Profile $profile): array => [
                     'firstName' => $profile->player->first_name,
+                    'avatarPath' => $request->user() ? $profile->player->avatar_path : null,
                     'path' => $profile->pathFor($request->user()),
                 ])->all(),
             ])->all(),
             'stats' => [
-                ['label' => 'Spiele insgesamt', 'value' => (int) $this->totalGames],
-                ['label' => '∅ Punktzahl pro Spiel', 'value' => (float) $this->pointsPerGame],
-                ['label' => '∅ Anzahl Spiele pro Runde', 'value' => (float) $this->gamesPerRound],
+                ['key' => 'totalGames', 'label' => 'Spiele insgesamt', 'value' => (int) $this->totalGames],
+                ['key' => 'pointsPerGame', 'label' => '∅ Punktzahl pro Spiel', 'value' => (float) $this->pointsPerGame],
+                ['key' => 'gamesPerRound', 'label' => '∅ Anzahl Spiele pro Runde', 'value' => (float) $this->gamesPerRound],
             ],
         ];
     }
