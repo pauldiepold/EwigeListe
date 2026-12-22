@@ -155,9 +155,9 @@ onMounted(() => {
 
 <template>
   <!-- `isolate`: Stehende Tabellenköpfe und der schwebende Button bleiben so unter Dialogen. -->
-  <div class="isolate bg-default text-highlighted">
+  <div class="isolate h-full text-highlighted">
     <!-- Kopf und Inhalt füllen den Bildschirm, der Footer folgt erst nach dem Scrollen. -->
-    <div class="flex min-h-dvh flex-col">
+    <div class="flex min-h-(--app-height) flex-col">
       <header class="shrink-0">
         <div class="bg-blue-800 py-2 text-center">
           <Link

@@ -15,7 +15,7 @@ onMounted(() => {
 
 <template>
   <div
-    class="isolate h-dvh bg-default pt-[env(safe-area-inset-top)] pr-[max(0.5rem,env(safe-area-inset-right))] pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(0.5rem,env(safe-area-inset-left))] text-highlighted"
+    class="isolate h-(--app-height) bg-default pt-[env(safe-area-inset-top)] pr-[max(0.5rem,env(safe-area-inset-right))] pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(0.5rem,env(safe-area-inset-left))] text-highlighted"
   >
     <slot />
   </div>
