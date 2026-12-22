@@ -84,6 +84,26 @@ export type ListComparison = {
   };
 };
 
+/** Punkte mit oder gegen eine Person; `minus` ist immer positiv. */
+export type PersonBalance = {
+  id: number;
+  name: string;
+  games: number;
+  plus: number;
+  minus: number;
+};
+
+export type TableStatistics = {
+  /** Erst ab so vielen Spielen erscheint eine Person einzeln. */
+  minimumGames: number;
+  rounds: { total: number; won: number };
+  /** Beide Listen beginnen mit dem höchsten Saldo. */
+  duos: PersonBalance[];
+  pointFlows: PersonBalance[];
+  /** Alle, die in `pointFlows` nicht einzeln stehen. */
+  otherPointFlows: { plus: number; minus: number } | null;
+};
+
 export type ProfileChartPayload = GamesChartPayload & {
   dates: string[];
   points: number[];
@@ -109,4 +129,5 @@ export type PlayerShowProps = {
   rounds: PaginatedRoundArchiveRows;
   archiveSort: ArchiveSort;
   profileChart?: ProfileChartPayload;
+  tableStatistics?: TableStatistics;
 };

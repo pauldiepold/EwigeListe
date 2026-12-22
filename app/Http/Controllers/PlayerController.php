@@ -12,6 +12,7 @@ use App\Services\ListComparison;
 use App\Services\PlayedGames;
 use App\Services\ProfileChartSeries;
 use App\Services\RoundArchive;
+use App\Services\TableStatistics;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -24,6 +25,7 @@ class PlayerController extends Controller
         ProfileChartSeries $profileChartSeries,
         PlayedGames $playedGames,
         ListComparison $listComparison,
+        TableStatistics $tableStatistics,
         Player $player,
         ?Group $group = null,
     ): Response {
@@ -44,7 +46,10 @@ class PlayerController extends Controller
             'badges' => (new BadgesResource($badges))->withoutLinks(),
             'badgeCount' => $badges->count(),
             ...$roundArchive->forGroup($group, $request, $player),
-            ...($hasStatistics ? ['profileChart' => Inertia::optional(fn (): array => $profileChartSeries->forProfile($profile))] : []),
+            ...($hasStatistics ? [
+                'profileChart' => Inertia::optional(fn (): array => $profileChartSeries->forProfile($profile)),
+                'tableStatistics' => Inertia::optional(fn (): array => $tableStatistics->forProfile($profile)),
+            ] : []),
         ]);
     }
 }

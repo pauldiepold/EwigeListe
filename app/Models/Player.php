@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 
 class Player extends Model
@@ -39,6 +40,36 @@ class Player extends Model
     public function getAvatarPathAttribute()
     {
         return $this->user?->avatar_path;
+    }
+
+    /**
+     * Der Vorname genügt, solange ihn unter $players niemand teilt. Sonst folgt der Nachname, gekürzt auf so viele Buchstaben,
+     * bis er sich von denen mit gleichem Vornamen unterscheidet („Paul Di.“, „Paul Dö.“).
+     *
+     * @param  Collection<int, Player>  $players
+     */
+    public function displayNameAmong(Collection $players): string
+    {
+        $otherLastNames = $players
+            ->filter(fn (Player $other): bool => $other->id !== $this->id && mb_strtolower($other->first_name) === mb_strtolower($this->first_name))
+            ->map(fn (Player $other): string => mb_strtolower($other->last_name));
+
+        if ($otherLastNames->isEmpty()) {
+            return $this->first_name;
+        }
+
+        $lastName = mb_strtolower($this->last_name);
+        $length = mb_strlen($this->last_name);
+
+        for ($prefixLength = 1; $prefixLength < $length; $prefixLength++) {
+            $prefix = mb_substr($lastName, 0, $prefixLength);
+
+            if ($otherLastNames->every(fn (string $other): bool => ! str_starts_with($other, $prefix))) {
+                return $this->first_name.' '.mb_substr($this->last_name, 0, $prefixLength).'.';
+            }
+        }
+
+        return $this->full_name;
     }
 
     public function getFullNameAttribute(): string
