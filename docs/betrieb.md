@@ -90,6 +90,7 @@ php artisan queue:work --stop-when-empty --memory=384
 
 - **Datenmenge:** Prod hat knapp 30.000 Spiele, 30 Listen und 150 Benutzer (Stand Oktober 2026). Lokale Laufzeiten sagen deshalb wenig aus. Aussagen zur Performance auf Prod-Mengen beziehen und auf Staging prüfen, das mit einem Prod-Dump läuft.
 - **Schema:** Alte Migrationen nutzen `$table->float('x', 3, 1)`. Laravel 13 ignoriert die Nachkommastellen, frische Datenbanken bekommen plain `float`, und die Tests laufen auf SQLite ohne Wertebereich. Prod wurde 2019 angelegt und hat echtes `float(3,1)` (maximal 99,9). Beim Schreiben in alte Float-Spalten (z. B. `profiles`) den Prod-Typ aus der Migration ablesen, nicht aus der lokalen Datenbank. Grün in lokal und CI beweist für Wertebereiche nichts; in #30 scheiterte eine Datenmigration deshalb erst auf Staging.
+- **SSH-Umgebung:** Der Hoster kann sie neu aufsetzen (zuletzt Dezember 2026). Dabei geht alles außerhalb des Webverzeichnisses `<BASE_PATH>` verloren, und `HOME` steht beim Login auf `/`. Deshalb liegt nvm in `<BASE_PATH>/.nvm`, und die Deploy-Workflows setzen `HOME` selbst. Scheitert `git fetch` danach mit „Host key verification failed“, fehlt der Hostkey von GitHub in `~/.ssh/known_hosts`.
 - **Queue beim Deploy:** Für eine leere Queue sorgt Paul selbst. Kein `queue:restart` und keinen dauerhaften Worker in die Deploy-Workflows einbauen.
 
 ## Fehlersuche
