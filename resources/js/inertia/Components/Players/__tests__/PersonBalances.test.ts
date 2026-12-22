@@ -9,6 +9,7 @@ function people(count: number): PersonBalance[] {
   return Array.from({ length: count }, (_, index) => ({
     id: index + 1,
     name: `Person ${index + 1}`,
+    path: `/profil/${index + 1}/1`,
     games: 40,
     plus: 100 - index,
     minus: 50,
@@ -35,6 +36,10 @@ describe('PersonBalances', () => {
       'Alle übrigen',
     ]);
 
+    expect(screen.getByRole('link', { name: 'Person 2' }).getAttribute('href')).toBe(
+      '/profil/2/1#am-tisch',
+    );
+
     await userEvent.setup().click(screen.getByRole('button', { name: '4 weitere anzeigen' }));
 
     expect(names()).toHaveLength(15);
@@ -44,8 +49,8 @@ describe('PersonBalances', () => {
   it('zeigt halbe Punkte nur, wo es sie gibt', () => {
     renderWithUi(PersonBalances, {
       balances: [
-        { id: 1, name: 'Bea', games: 40, plus: 24.5, minus: 5 },
-        { id: 2, name: 'Cem', games: 40, plus: 5, minus: 8 },
+        { id: 1, name: 'Bea', path: '/profil/1/1', games: 40, plus: 24.5, minus: 5 },
+        { id: 2, name: 'Cem', path: '/profil/2/1', games: 40, plus: 5, minus: 8 },
       ],
       plusLabel: 'bekommen',
       minusLabel: 'abgegeben',

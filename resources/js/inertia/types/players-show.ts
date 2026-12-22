@@ -88,6 +88,8 @@ export type ListComparison = {
 export type PersonBalance = {
   id: number;
   name: string;
+  /** Profil der Person, möglichst in derselben Liste. */
+  path: string;
   games: number;
   plus: number;
   minus: number;

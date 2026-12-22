@@ -38,7 +38,7 @@ class TableStatisticsTest extends TestCase
         $round->addNewGame([$fourth->id], 5);
 
         $this->assertSame([
-            ['id' => $partner->id, 'name' => 'Bea', 'games' => 30, 'plus' => 40.0, 'minus' => 30.0],
+            ['id' => $partner->id, 'name' => 'Bea', 'path' => "/profil/{$partner->id}/1", 'games' => 30, 'plus' => 40.0, 'minus' => 30.0],
         ], $this->statisticsOf($player)['duos']);
     }
 
@@ -57,8 +57,8 @@ class TableStatisticsTest extends TestCase
         $statistics = $this->statisticsOf($player);
 
         $this->assertSame([
-            ['id' => $fourth->id, 'name' => 'Dora', 'games' => 34, 'plus' => 24.5, 'minus' => 5.0],
-            ['id' => $third->id, 'name' => 'Cem', 'games' => 34, 'plus' => 19.5, 'minus' => 9.0],
+            ['id' => $fourth->id, 'name' => 'Dora', 'path' => "/profil/{$fourth->id}/1", 'games' => 34, 'plus' => 24.5, 'minus' => 5.0],
+            ['id' => $third->id, 'name' => 'Cem', 'path' => "/profil/{$third->id}/1", 'games' => 34, 'plus' => 19.5, 'minus' => 9.0],
         ], $statistics['pointFlows']);
         $this->assertSame(['plus' => 6.0, 'minus' => 5.0], $statistics['otherPointFlows']);
         $this->assertSame(31.0, $this->balanceOf($statistics));
@@ -95,6 +95,17 @@ class TableStatisticsTest extends TestCase
         $this->assertSame([], $statistics['duos']);
         $this->assertSame(['Dora'], array_column($statistics['pointFlows'], 'name'));
         $this->assertSame(30.0, $this->balanceOf($statistics));
+    }
+
+    #[Test]
+    public function someone_who_left_the_list_is_linked_without_it(): void
+    {
+        $round = $this->roundOfFour();
+        [$player, $second] = $round->players->all();
+        $this->play($round, 30, [$player, $second], 1);
+        $this->profileOf($second)->delete();
+
+        $this->assertSame("/profil/{$second->id}", $this->statisticsOf($player)['duos'][0]['path']);
     }
 
     #[Test]

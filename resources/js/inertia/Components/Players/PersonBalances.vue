@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import { Link } from '@inertiajs/vue3';
 import { formatGames, formatSigned } from '@/Components/Players/statisticsFormat';
 import type { PersonBalance } from '@/types/players-show';
 
 /** So viele Personen stehen oben und unten, bevor die mittleren eingeklappt werden. */
 const VISIBLE_PER_END = 5;
 
-type Row = { id: number; name: string; games?: number; plus: number; minus: number };
+type Row = { id: number; name: string; path?: string; games?: number; plus: number; minus: number };
 
 const props = defineProps<{
   balances: PersonBalance[];
@@ -66,7 +67,13 @@ function formatPoints(points: number): string {
           class="grid grid-cols-[6rem_1fr_1fr_3.75rem] items-center gap-x-1.5"
         >
           <span class="min-w-0 leading-tight">
-            <span class="block truncate font-semibold text-highlighted">{{ row.name }}</span>
+            <Link
+              v-if="row.path"
+              :href="`${row.path}#am-tisch`"
+              class="block truncate font-semibold text-highlighted hover:underline"
+              >{{ row.name }}</Link
+            >
+            <span v-else class="block truncate font-semibold text-highlighted">{{ row.name }}</span>
             <span v-if="row.games !== undefined" class="text-xs text-muted">{{
               formatGames(row.games)
             }}</span>

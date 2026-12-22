@@ -6,6 +6,7 @@ use App\Models\Game;
 use App\Models\GamePlayer;
 use App\Models\Player;
 use App\Models\Profile;
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
@@ -13,7 +14,7 @@ use Illuminate\Support\Collection;
 /**
  * Mit wem und gegen wen die Punkte eines Profils zustande kommen und wie viele Runden es gewonnen hat.
  *
- * @phpstan-type PersonBalance array{id: int, name: string, games: int, plus: float, minus: float}
+ * @phpstan-type PersonBalance array{id: int, name: string, path: string, games: int, plus: float, minus: float}
  */
 class TableStatistics
 {
@@ -38,6 +39,7 @@ class TableStatistics
         $pointFlows = $this->pointFlows($profile);
         $players = Player::whereIn('id', $duos->concat($pointFlows)->where('games', '>=', self::MINIMUM_GAMES)->pluck('player_id')->unique())
             ->where('hide', false)
+            ->withExists(['profiles as is_member' => fn (EloquentBuilder $query) => $query->where('group_id', $profile->group_id)])
             ->get()
             ->keyBy('id');
 
@@ -48,8 +50,8 @@ class TableStatistics
         return [
             'minimumGames' => self::MINIMUM_GAMES,
             'rounds' => $this->rounds($profile),
-            'duos' => $this->balances($duos->filter(fn (object $row): bool => $this->isNamed($row, $players)), $players),
-            'pointFlows' => $this->balances($namedFlows, $players),
+            'duos' => $this->balances($duos->filter(fn (object $row): bool => $this->isNamed($row, $players)), $players, $profile),
+            'pointFlows' => $this->balances($namedFlows, $players, $profile),
             'otherPointFlows' => $otherFlows->isEmpty() ? null : [
                 'plus' => (float) $otherFlows->sum('plus'),
                 'minus' => (float) $otherFlows->sum('minus'),
@@ -161,15 +163,17 @@ class TableStatistics
      * @param  EloquentCollection<int, Player>  $players
      * @return list<PersonBalance>
      */
-    private function balances(Collection $rows, EloquentCollection $players): array
+    private function balances(Collection $rows, EloquentCollection $players, Profile $profile): array
     {
         return $rows
-            ->map(function (object $row) use ($players): array {
+            ->map(function (object $row) use ($players, $profile): array {
                 $player = $players[$row->player_id];
 
                 return [
                     'id' => $player->id,
                     'name' => $player->displayNameAmong($players),
+                    // Wer die Liste verlassen hat, hat dort kein Profil mehr.
+                    'path' => route('players.show', $player->is_member ? [$player, $profile->group_id] : [$player], false),
                     'games' => (int) $row->games,
                     'plus' => (float) $row->plus,
                     'minus' => (float) $row->minus,

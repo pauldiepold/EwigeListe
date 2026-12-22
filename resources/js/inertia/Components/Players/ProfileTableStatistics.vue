@@ -22,6 +22,10 @@ const titles = computed(() =>
       },
 );
 
+function profileHref(person: PersonBalance | undefined): string | undefined {
+  return person && `${person.path}#am-tisch`;
+}
+
 function balanceHint(person: PersonBalance | undefined, suffix: string): string | null {
   if (person === undefined) {
     return null;
@@ -52,11 +56,13 @@ function balanceHint(person: PersonBalance | undefined, suffix: string): string 
         <StatisticsTile
           label="Bestes Duo mit"
           :value="statistics.duos[0]?.name ?? '–'"
+          :href="profileHref(statistics.duos[0])"
           :hints="[balanceHint(statistics.duos[0], 'Punkte zusammen')]"
         />
         <StatisticsTile
           label="Meiste Punkte von"
           :value="statistics.pointFlows[0]?.name ?? '–'"
+          :href="profileHref(statistics.pointFlows[0])"
           :hints="[balanceHint(statistics.pointFlows[0], 'Punkte im Saldo')]"
         />
       </div>
