@@ -11,8 +11,15 @@ export type CreateRoundProfile = {
 
 export type CreateRoundPlayer = {
   id: number;
+  firstName: string;
   fullName: string;
   avatarPath: string | null;
   groups: CreateRoundList[];
   profiles: CreateRoundProfile[];
+};
+
+/** Vorlage für „Gleiche Runde wie zuletzt“, die Spieler in Sitzreihenfolge. */
+export type LastRound = {
+  playerIds: number[];
+  listIds: number[];
 };

@@ -231,6 +231,16 @@ onMounted(() => {
           <slot name="floatingAction" />
         </div>
       </div>
+
+      <!-- Aktionsleiste über die ganze Breite: klebt wie der schwebende Button, nimmt aber Platz ein. -->
+      <div
+        v-if="$slots.actionBar"
+        class="sticky bottom-0 z-20 shrink-0 border-t border-default bg-default pb-[env(safe-area-inset-bottom)]"
+      >
+        <UContainer class="w-full max-w-4xl py-3">
+          <slot name="actionBar" />
+        </UContainer>
+      </div>
     </div>
 
     <footer class="shrink-0 border-t border-default bg-elevated">
