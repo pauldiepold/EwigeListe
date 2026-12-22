@@ -160,7 +160,9 @@ onMounted(() => {
     <div class="flex min-h-dvh flex-col">
       <header class="shrink-0">
         <div class="bg-blue-800 py-2 text-center">
-          <Link :href="home.url()" class="text-lg font-semibold text-white no-underline"
+          <Link
+            :href="home.url()"
+            class="font-heading text-xl leading-7 font-bold text-white no-underline"
             >Ewige Liste</Link
           >
         </div>
@@ -194,7 +196,7 @@ onMounted(() => {
       <main class="flex flex-1 flex-col">
         <!-- Mit `fillHeight` unten nur 1rem Abstand, so viel wie unter dem schwebenden Button. -->
         <UContainer
-          class="flex w-full max-w-4xl flex-1 flex-col pt-4 sm:pt-8"
+          class="flex w-full max-w-4xl flex-1 flex-col pt-2 sm:pt-5"
           :class="fillHeight ? 'pb-4' : 'pb-4 sm:pb-8'"
         >
           <UPageHeader
@@ -202,7 +204,7 @@ onMounted(() => {
             :title="title"
             :links="headerLinks"
             :ui="{
-              root: 'relative border-none py-4 sm:py-5',
+              root: 'relative border-none py-2 sm:py-3',
               wrapper: 'flex flex-row items-center justify-between gap-2',
               links: 'shrink-0',
               title: 'text-xl sm:text-2xl text-pretty font-semibold text-highlighted',

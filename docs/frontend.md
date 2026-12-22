@@ -29,5 +29,5 @@ Referenz: `Components/Rounds/__tests__/EnterGameModal.test.ts`. Helfer unter `re
 - Requests ohne Seitenwechsel über den HTTP-Client von Inertia: Beispiel `composables/liveRequest.ts`.
 - Echtzeit nur über `composables/echoConnection.ts`.
 - OAuth-Buttons (Google, Facebook): generische Icons wie `i-lucide-globe` oder nur Text.
-- Serverseitig sortierte und paginierte Tabelle: `RoundController@index`, `Pages/Rounds/Index.vue`, `Components/Rounds/ArchiveRoundsTable.vue`.
+- Serverseitig sortierte und paginierte Liste: `RoundController@index`, `Pages/Rounds/Index.vue`, `Components/Rounds/ArchiveRoundsList.vue`.
 - Laden und Seitenwechsel: Hintergrund zur Entscheidung gegen Skeletons und Prefetch in #57.

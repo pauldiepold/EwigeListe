@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { Component } from 'vue';
 import { computed, h, ref, resolveComponent } from 'vue';
-import type { ColumnDef, Row, SortingState } from '@tanstack/vue-table';
+import type { Cell, ColumnDef, Row, SortingState } from '@tanstack/vue-table';
+import { formatNumber } from '@/Components/Players/statisticsFormat';
 import ProfileLink from '@/Components/Ui/ProfileLink.vue';
 import { sortIcon, sortIconClass } from '@/composables/tableSorting';
 import type { GroupMember } from '@/types/groups-show';
@@ -19,26 +20,62 @@ function sortableHeader(label: string): ColumnDef<GroupMember>['header'] {
       color: 'neutral',
       variant: 'ghost',
       size: 'sm',
-      class: '-mx-2.5',
+      class: ['-mx-2.5', column.getIsSorted() ? 'font-bold' : 'text-muted'],
       label,
-      trailingIcon: sortIcon(column),
-      ui: { trailingIcon: sortIconClass(column) },
+      // Vor der Beschriftung, damit sie über den rechtsbündigen Zahlen steht.
+      ...(column.id === 'name'
+        ? { trailingIcon: sortIcon(column), ui: { trailingIcon: sortIconClass(column) } }
+        : { icon: sortIcon(column), ui: { leadingIcon: sortIconClass(column) } }),
       onClick: column.getToggleSortingHandler(),
     });
 }
 
-const columns: ColumnDef<GroupMember>[] = [
-  { id: 'name', accessorKey: 'fullName', header: sortableHeader('Name') },
-  { id: 'games', accessorKey: 'games', header: sortableHeader('Spiele') },
-  { id: 'points', accessorKey: 'points', header: sortableHeader('Punkte') },
-  {
-    id: 'pointsPerGame',
-    accessorKey: 'pointsPerGame',
-    header: sortableHeader('Schnitt'),
-    cell: ({ row }) => row.original.pointsPerGame.toFixed(2),
+/** Zahlen rechtsbündig, die sortierte Spalte tritt hervor. */
+const numberColumnMeta = {
+  class: {
+    th: 'text-right',
+    td: (cell: Cell<GroupMember, unknown>) =>
+      cell.column.getIsSorted() ? 'text-right font-semibold text-highlighted' : 'text-right',
   },
-  { id: 'soli', accessorKey: 'soli', header: sortableHeader('Soli') },
+};
+
+function numberColumn(
+  key: 'games' | 'points' | 'pointsPerGame' | 'soli',
+  label: string,
+  decimals = 0,
+): ColumnDef<GroupMember> {
+  return {
+    id: key,
+    accessorKey: key,
+    header: sortableHeader(label),
+    cell: ({ row }) => formatNumber(row.original[key], decimals),
+    meta: numberColumnMeta,
+  };
+}
+
+const columns: ColumnDef<GroupMember>[] = [
+  { id: 'place', header: () => h('span', { class: 'sr-only' }, 'Platz') },
+  { id: 'name', accessorKey: 'fullName', header: sortableHeader('Name') },
+  numberColumn('games', 'Spiele'),
+  numberColumn('points', 'Punkte'),
+  numberColumn('pointsPerGame', 'Schnitt', 2),
+  numberColumn('soli', 'Soli'),
 ];
+
+/** Platz in der sortierten Spalte, der höchste Wert steht auf 1; nach Namen gibt es keine Plätze. */
+const places = computed<Map<number, number>>(() => {
+  const column = sorting.value[0]?.id;
+  if (
+    column !== 'games' &&
+    column !== 'points' &&
+    column !== 'pointsPerGame' &&
+    column !== 'soli'
+  ) {
+    return new Map();
+  }
+  const values = props.members.map((member) => member[column]).sort((a, b) => b - a);
+  return new Map(props.members.map((member) => [member.id, values.indexOf(member[column]) + 1]));
+});
 
 const tableMeta = computed(() => ({
   class: {
@@ -58,13 +95,19 @@ const tableMeta = computed(() => ({
       :meta="tableMeta"
       :get-row-id="(member: GroupMember) => String(member.id)"
       :ui="{
-        th: 'px-2 py-2 last:pr-2.5',
-        td: 'px-2 py-2 tabular-nums',
+        th: 'px-1.5 py-2 first:w-0 first:pr-0 last:pr-2.5 sm:px-3',
+        td: 'px-1.5 py-2 tabular-nums first:pr-0 first:text-right last:pr-2.5 sm:px-3',
       }"
       class="w-full"
     >
+      <template #place-cell="{ row }">{{ places.get(row.original.id) }}</template>
+
       <template #name-cell="{ row }">
-        <ProfileLink :href="row.original.path" class="flex items-center gap-2">
+        <ProfileLink
+          :href="row.original.path"
+          :own="row.original.id === highlightPlayerId"
+          class="flex items-center gap-2 font-medium"
+        >
           <UAvatar
             :src="row.original.avatarPath ?? undefined"
             :alt="row.original.fullName"

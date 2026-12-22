@@ -1,6 +1,9 @@
 <script setup lang="ts">
-import { nextTick, onUnmounted, ref, watch } from 'vue';
+import { computed, nextTick, onUnmounted, ref, watch } from 'vue';
 import { Link } from '@inertiajs/vue3';
+import { formatNumber } from '@/Components/Players/statisticsFormat';
+import PlayerAvatar from '@/Components/Rounds/PlayerAvatar.vue';
+import { leadingPoints } from '@/Components/Rounds/standings';
 import type { RoundGame, RoundPlayer } from '@/types/round-show';
 
 const HIGHLIGHT_MILLISECONDS = 2000;
@@ -29,6 +32,18 @@ const props = defineProps<{
 function sitsOut(player: RoundPlayer): boolean {
   return props.players.length >= DIM_SITTING_OUT_FROM_PLAYERS && !player.isActive;
 }
+
+/** Aktueller Punktestand je Sitz: Wer zuletzt ausgesetzt hat, hat in der letzten Zeile keinen. */
+const standings = computed<number[]>(() =>
+  props.players.map(
+    (_, seat) =>
+      props.games
+        .map((game) => game.scores[seat].points)
+        .filter((points) => points !== null)
+        .at(-1) ?? 0,
+  ),
+);
+const highestStanding = computed(() => leadingPoints(standings.value));
 
 const tableWrapper = ref<HTMLElement | null>(null);
 
@@ -144,9 +159,9 @@ function rowBackground(game: RoundGame): string {
       <thead>
         <tr>
           <th
-            v-for="player in players"
+            v-for="(player, seat) in players"
             :key="player.id"
-            class="px-0.5 pt-1.5 pb-2 font-normal"
+            class="px-0.5 pt-2.5 pb-2 font-normal"
             :class="HEAD_CELL_CLASSES"
           >
             <component
@@ -154,27 +169,32 @@ function rowBackground(game: RoundGame): string {
               :href="player.path ?? undefined"
               class="flex flex-col items-center gap-2 rounded-md px-0.5 pt-1.5 pb-1 no-underline"
             >
-              <UAvatar
-                :src="player.avatarPath ?? undefined"
-                :alt="player.firstName"
-                :class="{
+              <PlayerAvatar
+                :avatar-path="player.avatarPath"
+                :first-name="player.firstName"
+                :is-leading="standings[seat] === highestStanding"
+                :avatar-class="{
                   'opacity-40': sitsOut(player),
                   'shadow-[0_0_10px_2px] shadow-success/60': onlinePlayerIds.includes(player.id),
                 }"
               />
               <span
                 class="block w-full truncate text-sm leading-4 font-semibold"
-                :class="[
-                  player.isDealer ? 'text-primary' : 'text-highlighted',
-                  { 'opacity-40': sitsOut(player) },
-                ]"
+                :class="
+                  player.isDealer
+                    ? 'text-primary-600 dark:text-primary-400'
+                    : ['text-highlighted', { 'opacity-40': sitsOut(player) }]
+                "
               >
                 {{ player.firstName }}
+              </span>
+              <span v-if="games.length > 0" class="-mt-1 leading-5 font-bold text-highlighted">
+                <span class="sr-only">Stand: </span>{{ formatNumber(standings[seat]) }}
               </span>
             </component>
           </th>
           <th
-            class="px-0.5 pt-2 pb-3 text-sm leading-4 font-semibold text-highlighted"
+            class="border-l border-default px-0.5 pt-2 pb-3.5 text-xs leading-4 font-semibold text-muted"
             :class="HEAD_CELL_CLASSES"
           >
             Punkte
@@ -199,12 +219,16 @@ function rowBackground(game: RoundGame): string {
             v-for="(score, seat) in game.scores"
             :key="seat"
             class="px-1 py-1.5"
-            :class="score.won ? 'font-medium text-highlighted' : 'text-muted'"
+            :class="score.won ? 'font-semibold text-highlighted' : 'text-muted'"
           >
             <USkeleton v-if="isPendingRow(game)" class="mx-auto h-5 w-8" />
-            <template v-else>{{ score.points ?? '-' }}</template>
+            <template v-else-if="score.points === null">
+              <span class="font-bold text-dimmed" aria-hidden="true">·</span>
+              <span class="sr-only">ausgesetzt</span>
+            </template>
+            <template v-else>{{ formatNumber(score.points) }}</template>
           </td>
-          <td class="px-1 py-1.5">
+          <td class="border-l border-default px-1 py-1.5 text-sm text-muted">
             <USkeleton v-if="isPendingRow(game)" class="mx-auto h-5 w-6" />
             <template v-else>{{ game.points }}</template>
           </td>
@@ -218,7 +242,7 @@ function rowBackground(game: RoundGame): string {
           <td v-for="player in players" :key="player.id" class="px-1 py-1.5">
             <USkeleton class="mx-auto h-5 w-8" />
           </td>
-          <td class="px-1 py-1.5"><USkeleton class="mx-auto h-5 w-6" /></td>
+          <td class="border-l border-default px-1 py-1.5"><USkeleton class="mx-auto h-5 w-6" /></td>
         </tr>
       </tbody>
     </table>

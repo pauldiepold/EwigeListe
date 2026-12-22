@@ -91,7 +91,7 @@ function deleteRound(): void {
     </template>
 
     <div class="mx-auto flex w-full max-w-5xl flex-1 flex-col">
-      <UTabs v-model="activeTab" :items="tabs" :content="false" class="mt-2 mb-6 w-full" />
+      <UTabs v-model="activeTab" :items="tabs" :content="false" class="mt-1 mb-4 w-full" />
 
       <div v-if="round.isLive" class="mb-6 flex justify-center">
         <LiveRoundButton :round-id="round.id" :viewer-is-active="round.viewerIsActive" />

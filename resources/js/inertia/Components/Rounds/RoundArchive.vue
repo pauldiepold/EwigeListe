@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
-import ArchiveRoundsTable from '@/Components/Rounds/ArchiveRoundsTable.vue';
+import ArchiveRoundsList from '@/Components/Rounds/ArchiveRoundsList.vue';
 import type {
   ArchiveSort,
   ArchiveSortColumn,
@@ -39,7 +39,7 @@ function goToPage(targetPage: number): void {
 
 <template>
   <div v-if="rounds.total > 0" class="space-y-6">
-    <ArchiveRoundsTable
+    <ArchiveRoundsList
       :rows="rounds.data"
       :highlight-player-id="highlightOwnRounds ? authPlayerId : null"
       :sort-column="archiveSort.column"

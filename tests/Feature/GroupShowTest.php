@@ -84,7 +84,7 @@ class GroupShowTest extends TestCase
 
         $this->get(route('groups.show', $group))
             ->assertInertia(fn (Assert $page) => $page
-                ->where('statistics.records.0.value', '4')
+                ->where('statistics.records.0.value', 4)
                 ->has('statistics.stats', 3)
             );
     }

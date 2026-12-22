@@ -9,6 +9,7 @@ import GroupAdminPanel from '@/Components/Groups/GroupAdminPanel.vue';
 import GroupBadges from '@/Components/Groups/GroupBadges.vue';
 import GroupMembersPanel from '@/Components/Groups/GroupMembersPanel.vue';
 import GroupStatisticsTable from '@/Components/Groups/GroupStatisticsTable.vue';
+import RecordsTable from '@/Components/Groups/RecordsTable.vue';
 import RoundArchive from '@/Components/Rounds/RoundArchive.vue';
 import { useRoundArchiveVisit } from '@/composables/useRoundArchiveVisit';
 import { EWIGE_LISTE } from '@/composables/useRoundListSelection';
@@ -79,7 +80,7 @@ const { onArchivePageChange, onArchiveSortChange } = useRoundArchiveVisit(
       <section v-else-if="activeTab === 'statistiken'" class="space-y-8">
         <div>
           <h2 class="mb-4 text-xl font-semibold text-highlighted">Rekorde</h2>
-          <GroupStatisticsTable :rows="statistics.records" />
+          <RecordsTable :records="statistics.records" />
         </div>
 
         <div>

@@ -26,8 +26,10 @@ class GroupStatisticsTest extends TestCase
         $this->get(route('index'))
             ->assertInertia(fn (Assert $page) => $page
                 ->where('group.records.0', [
-                    'label' => 'Meiste Spiele:',
-                    'value' => '12',
+                    'key' => 'mostGames',
+                    'label' => 'Meiste Spiele',
+                    'value' => 12,
+                    'isPercentage' => false,
                     'holders' => [
                         ['firstName' => 'Anna', 'path' => "/profil/{$anna->id}/1"],
                         ['firstName' => 'Ben', 'path' => "/profil/{$ben->id}/1"],
@@ -45,7 +47,7 @@ class GroupStatisticsTest extends TestCase
         $this->get(route('index'))
             ->assertInertia(fn (Assert $page) => $page
                 ->where('group.records', fn ($records) => collect($records)
-                    ->firstWhere('label', 'Höchste Gewinnrate:')['value'] === '52.5%')
+                    ->firstWhere('key', 'highestWinrate')['value'] === 52.5)
             );
     }
 
@@ -57,7 +59,7 @@ class GroupStatisticsTest extends TestCase
         $this->get(route('index'))
             ->assertInertia(fn (Assert $page) => $page
                 ->where('group.records', fn ($records) => collect($records)
-                    ->doesntContain('label', 'Höchste Solo-Gewinnrate:'))
+                    ->doesntContain('key', 'highestSoloWinrate'))
             );
     }
 
@@ -88,9 +90,9 @@ class GroupStatisticsTest extends TestCase
         $this->get(route('index'))
             ->assertInertia(fn (Assert $page) => $page
                 ->where('group.stats', [
-                    ['label' => 'Spiele insgesamt:', 'value' => '3'],
-                    ['label' => '∅ Punktzahl pro Spiel:', 'value' => '5'],
-                    ['label' => '∅ Anzahl Spiele pro Runde:', 'value' => '1'],
+                    ['label' => 'Spiele insgesamt', 'value' => 3],
+                    ['label' => '∅ Punktzahl pro Spiel', 'value' => 5],
+                    ['label' => '∅ Anzahl Spiele pro Runde', 'value' => 1],
                 ])
             );
     }

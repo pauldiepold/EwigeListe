@@ -13,9 +13,9 @@ export function sortIcon<TData>(column: Column<TData, unknown>): string {
 }
 
 /**
- * Der Pfeil tritt hinter die Beschriftung zurück, bei der aktiven Sortierung etwas weniger.
+ * Nur der Pfeil der aktiven Sortierung ist orange, die übrigen treten zurück.
  * Am Handy zeigt nur die aktive Spalte ihren Pfeil, sonst passt die Tabelle nicht in die Breite.
  */
 export function sortIconClass<TData>(column: Column<TData, unknown>): string {
-  return column.getIsSorted() ? 'text-muted' : 'text-dimmed max-sm:hidden';
+  return column.getIsSorted() ? 'text-primary' : 'text-dimmed max-sm:hidden';
 }

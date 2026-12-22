@@ -20,22 +20,22 @@ class Group extends Model
      * Rekorde werden aus den Profilen abgeleitet: Bestwert unter allen Profilen, die den
      * Mindestwert überschreiten.
      *
-     * @var list<array{label: string, column: string, function: 'max'|'min', minimumColumn: string, minimum: int, unit: string}>
+     * @var list<array{key: string, label: string, column: string, function: 'max'|'min', minimumColumn: string, minimum: int, isPercentage: bool}>
      */
     private const RECORD_DEFINITIONS = [
-        ['label' => 'Meiste Spiele:', 'column' => 'games', 'function' => 'max', 'minimumColumn' => 'games', 'minimum' => 0, 'unit' => ''],
-        ['label' => 'Höchste Punktzahl:', 'column' => 'highestPoints', 'function' => 'max', 'minimumColumn' => 'games', 'minimum' => 0, 'unit' => ''],
-        ['label' => 'Niedrigste Punktzahl:', 'column' => 'lowestPoints', 'function' => 'min', 'minimumColumn' => 'games', 'minimum' => 0, 'unit' => ''],
-        ['label' => 'Höchste Gewinnrate:', 'column' => 'winrate', 'function' => 'max', 'minimumColumn' => 'games', 'minimum' => 50, 'unit' => '%'],
-        ['label' => 'Niedrigste Gewinnrate:', 'column' => 'winrate', 'function' => 'min', 'minimumColumn' => 'games', 'minimum' => 50, 'unit' => '%'],
-        ['label' => 'Höchste Solo-Gewinnrate:', 'column' => 'soloWinrate', 'function' => 'max', 'minimumColumn' => 'soli', 'minimum' => 10, 'unit' => '%'],
-        ['label' => 'Niedrigste Solo-Gewinnrate:', 'column' => 'soloWinrate', 'function' => 'min', 'minimumColumn' => 'soli', 'minimum' => 10, 'unit' => '%'],
-        ['label' => 'Wenigste Spiele bis Solo:', 'column' => 'soloRate', 'function' => 'min', 'minimumColumn' => 'soli', 'minimum' => 10, 'unit' => ''],
-        ['label' => 'Meiste Spiele bis Solo:', 'column' => 'soloRate', 'function' => 'max', 'minimumColumn' => 'soli', 'minimum' => 10, 'unit' => ''],
-        ['label' => 'Längste Sieges-Strähne:', 'column' => 'winStreak', 'function' => 'max', 'minimumColumn' => 'games', 'minimum' => 0, 'unit' => ''],
-        ['label' => 'Längste Pech-Strähne:', 'column' => 'loseStreak', 'function' => 'max', 'minimumColumn' => 'games', 'minimum' => 0, 'unit' => ''],
-        ['label' => 'Meiste Spiele an einem Tag:', 'column' => 'mostGamesDay', 'function' => 'max', 'minimumColumn' => 'games', 'minimum' => 0, 'unit' => ''],
-        ['label' => 'Meiste Spiele in einem Monat:', 'column' => 'mostGamesMonth', 'function' => 'max', 'minimumColumn' => 'games', 'minimum' => 0, 'unit' => ''],
+        ['key' => 'mostGames', 'label' => 'Meiste Spiele', 'column' => 'games', 'function' => 'max', 'minimumColumn' => 'games', 'minimum' => 0, 'isPercentage' => false],
+        ['key' => 'highestPoints', 'label' => 'Höchste Punktzahl', 'column' => 'highestPoints', 'function' => 'max', 'minimumColumn' => 'games', 'minimum' => 0, 'isPercentage' => false],
+        ['key' => 'lowestPoints', 'label' => 'Niedrigste Punktzahl', 'column' => 'lowestPoints', 'function' => 'min', 'minimumColumn' => 'games', 'minimum' => 0, 'isPercentage' => false],
+        ['key' => 'highestWinrate', 'label' => 'Höchste Gewinnrate', 'column' => 'winrate', 'function' => 'max', 'minimumColumn' => 'games', 'minimum' => 50, 'isPercentage' => true],
+        ['key' => 'lowestWinrate', 'label' => 'Niedrigste Gewinnrate', 'column' => 'winrate', 'function' => 'min', 'minimumColumn' => 'games', 'minimum' => 50, 'isPercentage' => true],
+        ['key' => 'highestSoloWinrate', 'label' => 'Höchste Solo-Gewinnrate', 'column' => 'soloWinrate', 'function' => 'max', 'minimumColumn' => 'soli', 'minimum' => 10, 'isPercentage' => true],
+        ['key' => 'lowestSoloWinrate', 'label' => 'Niedrigste Solo-Gewinnrate', 'column' => 'soloWinrate', 'function' => 'min', 'minimumColumn' => 'soli', 'minimum' => 10, 'isPercentage' => true],
+        ['key' => 'fewestGamesPerSolo', 'label' => 'Wenigste Spiele bis Solo', 'column' => 'soloRate', 'function' => 'min', 'minimumColumn' => 'soli', 'minimum' => 10, 'isPercentage' => false],
+        ['key' => 'mostGamesPerSolo', 'label' => 'Meiste Spiele bis Solo', 'column' => 'soloRate', 'function' => 'max', 'minimumColumn' => 'soli', 'minimum' => 10, 'isPercentage' => false],
+        ['key' => 'winStreak', 'label' => 'Längste Sieges-Strähne', 'column' => 'winStreak', 'function' => 'max', 'minimumColumn' => 'games', 'minimum' => 0, 'isPercentage' => false],
+        ['key' => 'loseStreak', 'label' => 'Längste Pech-Strähne', 'column' => 'loseStreak', 'function' => 'max', 'minimumColumn' => 'games', 'minimum' => 0, 'isPercentage' => false],
+        ['key' => 'mostGamesDay', 'label' => 'Meiste Spiele an einem Tag', 'column' => 'mostGamesDay', 'function' => 'max', 'minimumColumn' => 'games', 'minimum' => 0, 'isPercentage' => false],
+        ['key' => 'mostGamesMonth', 'label' => 'Meiste Spiele in einem Monat', 'column' => 'mostGamesMonth', 'function' => 'max', 'minimumColumn' => 'games', 'minimum' => 0, 'isPercentage' => false],
     ];
 
     protected $fillable = [
@@ -131,7 +131,7 @@ class Group extends Model
     }
 
     /**
-     * @return Collection<int, array{label: string, value: string, profiles: Collection<int, Profile>}>
+     * @return Collection<int, array{key: string, label: string, value: float, isPercentage: bool, profiles: Collection<int, Profile>}>
      */
     public function recordRows(): Collection
     {
@@ -148,8 +148,10 @@ class Group extends Model
                 $value = (float) $candidates->{$definition['function']}($definition['column']);
 
                 return [
+                    'key' => $definition['key'],
                     'label' => $definition['label'],
-                    'value' => $value.$definition['unit'],
+                    'value' => $value,
+                    'isPercentage' => $definition['isPercentage'],
                     'profiles' => $candidates
                         ->filter(fn (Profile $profile): bool => (float) $profile->{$definition['column']} === $value)
                         ->values(),

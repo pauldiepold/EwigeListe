@@ -2,6 +2,7 @@
 import { Head, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import RoundArchive from '@/Components/Rounds/RoundArchive.vue';
+import ListSelect from '@/Components/Ui/ListSelect.vue';
 import { index as roundsIndex } from '@/routes/rounds';
 import type { ArchiveSortColumn, RoundsIndexProps } from '@/types/rounds-index';
 
@@ -52,17 +53,8 @@ function onArchiveSortChange(column: ArchiveSortColumn, direction: 'asc' | 'desc
   <Head title="Rundenarchiv" />
 
   <AppLayout title="Rundenarchiv">
-    <div class="mx-auto w-full max-w-5xl space-y-6 md:max-w-7xl">
-      <UFormField label="Liste">
-        <USelect
-          :model-value="selectedGroup.id"
-          :items="groupOptions"
-          value-key="id"
-          label-key="name"
-          class="w-full max-w-md"
-          @update:model-value="onGroupChange"
-        />
-      </UFormField>
+    <div class="mx-auto w-full max-w-5xl space-y-4 md:max-w-7xl">
+      <ListSelect :selected-id="selectedGroup.id" :options="groupOptions" @change="onGroupChange" />
 
       <RoundArchive
         :rounds="rounds"

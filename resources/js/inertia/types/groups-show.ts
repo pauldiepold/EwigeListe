@@ -5,9 +5,26 @@ export type RecordHolder = {
   path: string | null;
 };
 
+export type RecordKey =
+  | 'mostGames'
+  | 'highestPoints'
+  | 'lowestPoints'
+  | 'highestWinrate'
+  | 'lowestWinrate'
+  | 'highestSoloWinrate'
+  | 'lowestSoloWinrate'
+  | 'fewestGamesPerSolo'
+  | 'mostGamesPerSolo'
+  | 'winStreak'
+  | 'loseStreak'
+  | 'mostGamesDay'
+  | 'mostGamesMonth';
+
 export type RecordRow = {
+  key: RecordKey;
   label: string;
-  value: string;
+  value: number;
+  isPercentage: boolean;
   holders: RecordHolder[];
 };
 
@@ -16,9 +33,14 @@ export type StatRow = {
   value: string;
 };
 
+export type GroupStatRow = {
+  label: string;
+  value: number;
+};
+
 export type GroupStatistics = {
   records: RecordRow[];
-  stats: StatRow[];
+  stats: GroupStatRow[];
 };
 
 export type GamesChartPayload = {

@@ -141,8 +141,9 @@ class RoundArchiveTest extends TestCase
     }
 
     #[Test]
-    public function the_archive_lists_the_first_names_of_the_players(): void
+    public function the_archive_lists_the_date_and_the_players_in_seating_order(): void
     {
+        $this->travelTo('2026-03-07 21:15');
         $this->actingAs(User::factory()->create());
         $round = $this->roundInList(Group::findOrFail(Group::EWIGE_LISTE_ID));
         foreach (['Anna', 'Ben', 'Cem'] as $index => $firstName) {
@@ -151,7 +152,8 @@ class RoundArchiveTest extends TestCase
 
         $this->get(route('rounds.index'))
             ->assertInertia(fn (Assert $page) => $page
-                ->where('rounds.data.0.players_label', 'Anna, Ben und Cem')
+                ->where('rounds.data.0.date', '2026-03-07')
+                ->where('rounds.data.0.players', fn ($players) => collect($players)->pluck('firstName')->all() === ['Anna', 'Ben', 'Cem'])
             );
     }
 
