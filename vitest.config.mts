@@ -23,7 +23,7 @@ export default defineConfig(async () => {
             },
         },
         test: {
-            environment: 'jsdom',
+            environment: 'happy-dom',
             include: ['resources/js/**/__tests__/*.test.ts'],
             setupFiles: ['resources/js/inertia/testing/setup.ts'],
             restoreMocks: true,
