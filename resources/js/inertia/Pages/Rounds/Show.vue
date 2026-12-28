@@ -12,11 +12,15 @@ import RoundTable from '@/Components/Rounds/RoundTable.vue';
 import ConfirmAction from '@/Components/Ui/ConfirmAction.vue';
 import { useRoundUpdates } from '@/composables/useRoundUpdates';
 import { useTabInUrlHash } from '@/composables/useTabInUrlHash';
+import { useWakeLock } from '@/composables/useWakeLock';
 import { destroy as destroyGame } from '@/routes/games';
 import { destroy as destroyRound } from '@/routes/rounds';
 import type { RoundShowProps } from '@/types/round-show';
 
 const props = defineProps<RoundShowProps>();
+
+// Am Tisch liegt das Handy oft minutenlang unberührt neben den Karten, der Stand soll sichtbar bleiben.
+useWakeLock();
 
 const tabs = computed(() => [
   { label: 'Runde', icon: 'i-lucide-circle-play', value: 'runde' },
