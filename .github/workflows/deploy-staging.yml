@@ -47,6 +47,10 @@ jobs:
             echo "=== Git: Branch auschecken ==="
             eval $(ssh-agent -s)
             ssh-add ${{ secrets.BASE_PATH }}/.ssh/id_ed25519
+            # Hostkey von GitHub (https://api.github.com/meta) bei jedem Deploy schreiben: Der Hoster setzt die SSH-Umgebung
+            # gelegentlich zurück. ssh ignoriert $HOME, deshalb der ausdrückliche Pfad.
+            echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" > "$HOME/.ssh/known_hosts_github"
+            export GIT_SSH_COMMAND="ssh -o UserKnownHostsFile=$HOME/.ssh/known_hosts_github -o StrictHostKeyChecking=yes"
             git fetch origin
             git checkout ${{ github.ref_name }}
             git reset --hard origin/${{ github.ref_name }}
