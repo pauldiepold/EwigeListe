@@ -34,6 +34,15 @@ jobs:
             # Der Hoster setzt HOME auf `/`: nicht beschreibbar und ohne nvm. Beides liegt im gesicherten Webverzeichnis.
             export HOME=${{ secrets.BASE_PATH }}
 
+            # In der SSH-Umgebung kann `php` nach einem Reset des Hosters eine alte Version sein (zuletzt 7.4).
+            # Der Link gilt über den PATH auch für Composer und den Wayfinder-Aufruf im Build.
+            echo "=== PHP 8.4 ==="
+            [ -x /usr/bin/php84 ] || { echo "/usr/bin/php84 fehlt auf dem Server"; exit 1; }
+            mkdir -p "$HOME/bin"
+            ln -sfn /usr/bin/php84 "$HOME/bin/php"
+            export PATH="$HOME/bin:$PATH"
+            php -v
+
             cd ${{ secrets.PROD_PATH }}
 
             echo "=== Git Pull ==="
