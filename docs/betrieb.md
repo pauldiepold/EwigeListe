@@ -84,6 +84,7 @@ php artisan queue:work --stop-when-empty --memory=384
 - Die Queue im Wartungsmodus leeren (z. B. vor einem Deploy, der Job-Klassen umbenennt): `php artisan queue:work --stop-when-empty --memory=384 --force`, danach prüfen, ob `jobs` leer ist.
 - Prod deployt bei jedem Push auf `master`, Staging nur manuell (Workflow „Deploy Staging“ auf einem Feature-Branch, meist mit `sync_db=yes`).
 - Der Staging-Deploy startet nach `sync_db` selbst `stats:recalculate` (`.github/workflows/deploy-staging.yml`), der Prod-Deploy nicht. Über den 5-Minuten-Cron dauert die Neuberechnung auf Staging rund 20 bis 25 Minuten; bis dahin zeigt Staging teils noch die Statistik aus dem Dump.
+- Gebaut wird auf dem Server. `VITE_PUSHER_APP_KEY` und `VITE_PUSHER_APP_CLUSTER` kommen dabei aus der dortigen `.env`; fehlen sie, bleiben Live-Spiel und Echtzeit der Runde stumm.
 - Beide Deploys installieren mit `composer install --no-dev`: Debugbar, Telescope, Boost, Pint, PHPUnit und Faker fehlen auf dem Server. Factories und Seeder laufen dort deshalb nicht; `tinker` ist eine normale Abhängigkeit und bleibt verfügbar.
 
 ## Prod ist nicht lokal
