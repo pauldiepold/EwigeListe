@@ -34,7 +34,7 @@ $this->post(route('groups.store'), ['name' => ''])->assertSessionHasErrors('name
 - Immer `assertOk()` vor `assertSee`, sonst besteht der Test auch mit einer Fehlerseite, in deren Stacktrace der Text steht.
 - `assertInertia` prüft, dass die Page-Datei unter `resources/js/inertia/Pages` existiert (`config/inertia.php`).
 - Props aus einer Resource-Collection mit `->resolve(request())` liegen direkt unter dem Prop-Namen (`groups.0`), nicht unter `groups.data`.
-- Factories über `Model::factory()`. Feature-Tests brauchen kein `npm run build`, wenn `Tests\TestCase` Vite abschaltet.
+- Factories über `Model::factory()`. Feature-Tests brauchen kein `pnpm build`, wenn `Tests\TestCase` Vite abschaltet.
 
 ## Komponententests
 
@@ -45,7 +45,7 @@ Vitest mit happy-dom und Testing Library. Ein Komponententest entsteht **test-fi
 
 Bestehendes, abgenommenes Verhalten bleibt ohne nachgezogene Tests; Layout und Styling prüft Paul. Testet ein Test vorhandenes Verhalten (z. B. beim Bug-Fix ein Nachbarfall), zeigt eine kurze Mutation der Komponente, dass er _rot_ werden kann.
 
-- **Ablage:** `__tests__/<Komponente>.test.ts` im Ordner der Komponente, Helfer in `resources/js/inertia/testing/`. Testnamen beschreiben Verhalten auf Deutsch (`schickt ohne gültige Auswahl nichts ab`). Einzeln laufen lassen: `npm run test:js -- <Komponente>`.
+- **Ablage:** `__tests__/<Komponente>.test.ts` im Ordner der Komponente, Helfer in `resources/js/inertia/testing/`. Testnamen beschreiben Verhalten auf Deutsch (`schickt ohne gültige Auswahl nichts ab`). Einzeln laufen lassen: `pnpm test:js <Komponente>`.
 - **Rendern:** `renderWithUi(Component, props)` hängt Nuxt UI und `UApp` darum. Abfragen über `screen`, weil Modals und Toasts in `document.body` teleportieren. Neue Props per `await rerender({ … })`.
 - **Abfragen:** nach Rolle, Label und Text (`getByRole('button', { name: 'Speichern' })`), weil Klassen sich beim nächsten Redesign ändern; Zustand über ARIA (`aria-pressed`), Interaktion per `userEvent.setup()`. DOM-Matcher aus jest-dom sind nicht installiert: `textContent` und Attribute direkt prüfen.
 - **Requests:** `useForm` bleibt echt. `fakeVisits('post', { errors })` bzw. `fakeVisits('patch')` ersetzt nur den Versand und spielt die Router-Callbacks durch; der zurückgegebene Spy zeigt URL und Daten. Erwartete URLs als Literal (`'/groups/7'`), nicht über Wayfinder nachgerechnet.
@@ -66,7 +66,7 @@ Bestehendes, abgenommenes Verhalten bleibt ohne nachgezogene Tests; Layout und S
 
   `vi.hoisted`, weil `vi.mock` vor alle Imports gehoben wird. Flash aus einer Antwort kommt über `fakeVisits('post', { page: { flash: { … } } })` in `onSuccess`.
 - **DOM-Lücken** von happy-dom wie `matchMedia` schließt `testing/setup.ts` für alle Tests.
-- **Wayfinder:** Tests importieren die generierten Dateien unter `@/routes/...`; sie entstehen per `npm run build`. Fehlen sie in einem frischen Checkout, zuerst bauen.
+- **Wayfinder:** Tests importieren die generierten Dateien unter `@/routes/...`; sie entstehen per `pnpm build`. Fehlen sie in einem frischen Checkout, zuerst bauen.
 - Fehlt einer der Helfer (`renderWithUi`, `fakeVisits`), ihn beim ersten Bedarf nach dieser Beschreibung anlegen.
 
 ## Backend

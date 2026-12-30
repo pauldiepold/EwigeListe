@@ -1,6 +1,6 @@
 #!/bin/sh
 # Prüft gestagte Dateien wie die CI (Prettier, Pint), egal ob per Edit-Tool oder Shell geändert.
-# Aktiv über `git config core.hooksPath .githooks` (setzt `npm install` per prepare-Skript).
+# Aktiv über `git config core.hooksPath .githooks` (setzt `pnpm install` per prepare-Skript).
 # Welche Dateien Prettier prüft, steht in `.claude/projekt.json` (`prettier.muster`, `prettier.ohne`).
 wert() { node -p "(require('./.claude/projekt.json').prettier ?? {}).$1 ?? ''" 2>/dev/null | tr -d '\r'; }
 muster=$(wert muster); ohne=$(wert ohne)
@@ -14,10 +14,10 @@ php=$(echo "$staged" | grep -E '\.php$' | grep -v '\.blade\.php$')
 fail=0
 PINT=vendor/bin/pint; [ -f vendor/bin/pint.bat ] && PINT=vendor/bin/pint.bat  # Windows/Herd: php nur als .bat
 if [ -n "$js" ]; then
-  echo "$js" | xargs npx --no-install prettier --check --log-level warn || fail=1
+  echo "$js" | xargs node_modules/.bin/prettier --check --log-level warn || fail=1
 fi
 if [ -n "$php" ]; then
   echo "$php" | xargs "$PINT" --test -q || fail=1
 fi
-[ $fail -eq 0 ] || echo "pre-commit: Format-Fehler. Beheben mit: npm run format:fix bzw. vendor/bin/pint --dirty" >&2
+[ $fail -eq 0 ] || echo "pre-commit: Format-Fehler. Beheben mit: pnpm format:fix bzw. vendor/bin/pint --dirty" >&2
 exit $fail

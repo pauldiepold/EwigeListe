@@ -17,5 +17,5 @@ Wir wechseln auf Wayfinder und bleiben damit im Laravel-Ökosystem.
 ## Konsequenzen
 
 - Routennamen und Parameter werden vom Type-Check geprüft; ein umbenannter Routenname bricht den Build statt erst die Seite.
-- Der Frontend-Build braucht PHP (`php artisan wayfinder:generate`). Die CI richtet PHP deshalb vor `npm run build` ein, ebenso das Staging-Deployment.
+- Der Frontend-Build braucht PHP (`php artisan wayfinder:generate`). Die CI richtet PHP deshalb vor `pnpm build` ein, ebenso das Staging-Deployment.
 - Wayfinder ist noch v0.1.x; Updates vorher auf API-Änderungen prüfen.

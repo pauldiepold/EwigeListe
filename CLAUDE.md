@@ -2,7 +2,7 @@
 
 Laravel-13-App zum Offline- und Online-Doppelkopf (Runden, Listen/Gruppen, Statistiken, Live-Spiel per Pusher). Läuft lokal über Laravel Herd unter `https://ewigeliste.test`.
 
-Arbeitsweise, Texte und Umgebung (Hooks, Staging-Deploy, `db-sync.sh`, Cloud-Sessions) stehen in `.claude/rules/`. Diese Regeln, die Settings mit dem Plugin `mattpocock-skills` und mehrere Skripte kommen aus dem Home Repo, siehe `.claude/rules/home.md`.
+Arbeitsweise, Ablauf (Branches, Merge, Deploy), Texte und Umgebung (Hooks, Staging-Deploy, `db-sync.sh`, Cloud-Sessions) stehen in `.claude/rules/`. Diese Regeln, die Settings mit dem Plugin `mattpocock-skills` und mehrere Skripte kommen aus dem Home Repo, siehe `.claude/rules/home.md`.
 
 @AGENTS.md
 
@@ -21,7 +21,7 @@ Vor jedem PR, alle grün (die CI prüft dasselbe):
 
 ```bash
 vendor/bin/pint --test && php artisan test --compact
-npm run build && npm run test:js && npm run type-check && npm run lint && npm run format
+pnpm build && pnpm test:js && pnpm type-check && pnpm lint && pnpm format
 ```
 
 Lokal läuft die Queue über `database`: `php artisan queue:listen --tries=1` im eigenen Terminal-Tab, sonst werden Statistiken erst berechnet, sobald der Worker läuft. Bei geteilter Datenbank nur einen Worker für alle Workspaces.

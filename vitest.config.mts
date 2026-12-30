@@ -6,7 +6,7 @@ import nuxtUiOptions from './nuxt-ui.config.mjs';
 /**
  * Eigene Config statt `mergeConfig` mit `vite.config.mjs`: `laravel()` bricht unter `CI` im
  * Serve-Modus ab, und `wayfinder()` riefe bei jedem Lauf `php artisan` auf. Die Wayfinder-Dateien
- * erzeugt vorher `npm run build`. `ui()` bleibt drin, weil es `U*`-Komponenten und `useToast`
+ * erzeugt vorher `pnpm build`. `ui()` bleibt drin, weil es `U*`-Komponenten und `useToast`
  * automatisch importiert.
  */
 export default defineConfig(async () => {
