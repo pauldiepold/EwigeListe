@@ -4,7 +4,7 @@ Grundlage für Subagenten, die ein Ticket in `.claude/worktrees/<name>` umsetzen
 
 ## Einrichten
 
-`.env` kopiert Claude Code per `.worktreeinclude` mit. Danach `composer install`, `npm ci` und `npm run build` (erzeugt die Wayfinder-Routen).
+`.env` kopiert Claude Code per `.worktreeinclude` mit. Danach `composer install`, `pnpm install --frozen-lockfile` und `pnpm build` (erzeugt die Wayfinder-Routen).
 
 ## Arbeiten
 
@@ -18,4 +18,4 @@ Alle Prüfungen aus `CLAUDE.md` sind grün, die Commits liegen auf dem Branch au
 
 ## Aufräumen (Hauptagent)
 
-`git worktree remove --force <pfad>`, danach `git worktree prune`. Rekursives Löschen blockiert der Auto-Modus.
+Nur wenn der Branch übernommen und im Worktree nichts uncommittet ist: `git worktree remove --force <pfad>`, danach `git worktree prune`. Rekursives Löschen blockiert der Auto-Modus.

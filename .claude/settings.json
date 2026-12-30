@@ -14,6 +14,17 @@
             "statusMessage": "Cloud-Setup"
           }
         ]
+      },
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/branch-check.mjs\"",
+            "timeout": 20,
+            "statusMessage": "Gemergte Branches"
+          }
+        ]
       }
     ],
     "PostToolUse": [

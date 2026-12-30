@@ -1,0 +1,4 @@
+# Beide laufen ohne ihre Install-Skripte.
+allowBuilds:
+  esbuild: false
+  vue-demi: false

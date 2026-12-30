@@ -76,6 +76,15 @@ jobs:
             echo "=== Composer Install ==="
             composer install --no-dev --optimize-autoloader
 
+            # Vor `artisan down`: Scheitert die Installation, bleibt die Seite online.
+            # Die pnpm-Version kommt aus "packageManager" in package.json, auf dem Server ist nichts vorzubereiten.
+            # `< /dev/null`: Sonst könnten npm und pnpm den Rest dieses Skripts von stdin lesen.
+            echo "=== pnpm Install ==="
+            export NVM_DIR="$HOME/.nvm"
+            [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+            npm install -g "$(node -p 'require("./package.json").packageManager')" < /dev/null
+            pnpm install --frozen-lockfile < /dev/null
+
             echo "=== Maintenance ON ==="
             php artisan down
 
@@ -84,11 +93,8 @@ jobs:
             php artisan route:clear
             php artisan config:clear
 
-            echo "=== NPM Build ==="
-            export NVM_DIR="$HOME/.nvm"
-            [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-            npm ci
-            npm run prod
+            echo "=== Build ==="
+            pnpm build < /dev/null
 
             # Beim Push gibt es keine Inputs: dann immer mit frischem Prod-Dump.
             if [ "${{ github.event.inputs.sync_db || 'yes' }}" = "yes" ]; then

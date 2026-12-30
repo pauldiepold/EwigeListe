@@ -2,25 +2,34 @@
 
 How the engineering skills should consume this repo's domain documentation when exploring the codebase.
 
-This is a **single-context** repo: one `GLOSSARY.md` and one `docs/adr/` at the repo root.
-
 ## Before exploring, read these
 
-- **`GLOSSARY.md`** at the repo root — the project's domain glossary.
-- **`docs/adr/`** — read ADRs that touch the area you're about to work in.
+- **`GLOSSARY.md`** at the repo root: the project's domain glossary. If there is a **`GLOSSARY-MAP.md`** instead, it points at one `GLOSSARY.md` per context: read each one relevant to the topic.
+- **`docs/adr/`**: read ADRs that touch the area you're about to work in. With several contexts, also check the `docs/adr/` next to the context's `GLOSSARY.md`.
 
 If any of these files don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. The producer skill (`/domain-modeling`) creates them lazily when terms or decisions actually get resolved.
 
 ## File structure
 
+Single context (most repos):
+
 ```
 /
 ├── GLOSSARY.md
-├── docs/adr/
-│   ├── 0001-some-decision.md
-│   └── 0002-another-decision.md
-├── app/
-└── resources/js/
+└── docs/adr/
+    ├── 0001-some-decision.md
+    └── 0002-another-decision.md
+```
+
+Several contexts:
+
+```
+/
+├── GLOSSARY-MAP.md
+├── docs/adr/                 ← system-wide decisions
+└── <path>/<context>/
+    ├── GLOSSARY.md
+    └── docs/adr/             ← context-specific decisions
 ```
 
 ## Use the glossary's vocabulary

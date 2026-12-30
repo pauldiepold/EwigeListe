@@ -17,7 +17,7 @@
         "telescope-debugging",
         "inertia-vue-development",
         "echo-vue-development",
-        "tailwindcss-development",
-        "echo-development"
+        "echo-development",
+        "tailwindcss-development"
     ]
 }

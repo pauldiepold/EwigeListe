@@ -32,11 +32,12 @@ if [ ! -f .env ] && [ -f .env.example ]; then
   php artisan key:generate --no-interaction > /dev/null 2>&1
 fi
 
-[ -d node_modules ] || npm ci > /tmp/cloud-setup-npm.log 2>&1 \
-  || echo "cloud-setup: npm ci fehlgeschlagen (Log: /tmp/cloud-setup-npm.log)."
+# Die pnpm-Version kommt aus "packageManager" in package.json.
+[ -d node_modules ] || pnpm install --frozen-lockfile > /tmp/cloud-setup-pnpm.log 2>&1 \
+  || echo "cloud-setup: pnpm install fehlgeschlagen (Log: /tmp/cloud-setup-pnpm.log)."
 
 # Der Build erzeugt die Wayfinder-Routen, ohne die Type-Check und Tests im Frontend scheitern.
-[ -d public/build ] || npm run build > /tmp/cloud-setup-build.log 2>&1 \
-  || echo "cloud-setup: npm run build fehlgeschlagen (Log: /tmp/cloud-setup-build.log)."
+[ -d public/build ] || pnpm build > /tmp/cloud-setup-build.log 2>&1 \
+  || echo "cloud-setup: pnpm build fehlgeschlagen (Log: /tmp/cloud-setup-build.log)."
 
 echo "cloud-setup: fertig ($(php -r 'echo PHP_VERSION;'), node $(node -v))."
