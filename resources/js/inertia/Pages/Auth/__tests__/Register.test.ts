@@ -48,4 +48,22 @@ describe('Registrieren', () => {
     );
     expect(reset).toHaveBeenCalledWith('widget-1');
   });
+
+  it('behält die Passwörter, wenn ein anderes Feld einen Fehler hat', async () => {
+    holdScripts();
+    const post = fakeVisits('post', { errors: { email: 'E-Mail ist schon vergeben.' } });
+    const user = userEvent.setup();
+    renderWithUi(Register, { captchaSiteKey: 'site-key' });
+    const password = screen.getByLabelText<HTMLInputElement>(/^Passwort(?! bestätigen)/);
+    const confirmation = screen.getByLabelText<HTMLInputElement>(/^Passwort bestätigen/);
+
+    await user.type(password, 'geheim123');
+    await user.type(confirmation, 'geheim123');
+    await user.click(screen.getByRole('button', { name: 'Registrieren' }));
+
+    await screen.findByText('E-Mail ist schon vergeben.');
+    expect(post).toHaveBeenCalledOnce();
+    expect(password.value).toBe('geheim123');
+    expect(confirmation.value).toBe('geheim123');
+  });
 });
