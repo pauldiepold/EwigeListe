@@ -39,10 +39,9 @@
     <p>
       Für ein Konto brauchen wir deinen Vor- und Nachnamen, deine E-Mail-Adresse und ein Passwort.
       Das Passwort speichern wir nur als Hash; bei der Anmeldung mit Google brauchst du keins. Ohne
-      diese Angaben ist keine Registrierung möglich. Ein Avatar ist freiwillig. Lädst du einen neuen
-      hoch, bleiben die bisherigen Bilder gespeichert, bis du ihre Löschung verlangst. Deine
-      E-Mail-Adresse nutzen wir für die Anmeldung, zum Zurücksetzen des Passworts und für wichtige
-      Nachrichten zu deinem Konto.
+      diese Angaben ist keine Registrierung möglich. Ein Avatar ist freiwillig. Deine E-Mail-Adresse
+      nutzen wir für die Anmeldung, zum Zurücksetzen des Passworts und für wichtige Nachrichten zu
+      deinem Konto.
     </p>
     <p>
       Rechtsgrundlage ist die Nutzungsvereinbarung mit dir (Art. 6 Abs. 1 lit. b DSGVO), beim Avatar
@@ -185,10 +184,10 @@
       <a href="mailto:webmaster@ewige-liste.de">webmaster@ewige-liste.de</a>.
     </p>
     <p>
-      Wir löschen dann deine E-Mail-Adresse, dein Passwort, alle deine Avatare und die Verknüpfung
-      mit Google und ersetzen deinen Namen durch einen Platzhalter. Die Ergebnisse deiner Spiele
-      bleiben ohne deinen Namen erhalten, weil sonst die Runden und Statistiken der anderen nicht
-      mehr stimmen würden.
+      Wir löschen dann deine E-Mail-Adresse, dein Passwort, deinen Avatar und die Verknüpfung mit
+      Google und ersetzen deinen Namen durch einen Platzhalter. Die Ergebnisse deiner Spiele bleiben
+      ohne deinen Namen erhalten, weil sonst die Runden und Statistiken der anderen nicht mehr
+      stimmen würden.
     </p>
 
     <h3 id="rechte">Deine Rechte</h3>
