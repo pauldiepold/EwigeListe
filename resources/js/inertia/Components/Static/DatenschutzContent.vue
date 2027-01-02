@@ -307,6 +307,32 @@
       gelöscht.
     </p>
 
+    <h3 id="dsg-thirdparty-turnstile">Cloudflare Turnstile</h3>
+    <p>
+      Bei der Registrierung mit E-Mail setzen wir den Dienst „Turnstile“ des Anbieters Cloudflare,
+      Inc., 101 Townsend St, San Francisco, CA 94107, USA, ein. Turnstile prüft, ob die Eingabe von
+      einem Menschen oder von einem automatisierten Programm stammt. Der Dienst wird geladen, sobald
+      Sie die Registrierungsseite aufrufen.<br />
+      <br />
+      Dabei verarbeitet Cloudflare insbesondere die IP-Adresse, technische Merkmale der
+      verschlüsselten Verbindung (TLS-Fingerabdruck), Angaben zum Browser (User-Agent) sowie die
+      aufgerufene Webseite. Zur Prüfung des Ergebnisses übermittelt unser Server das von Turnstile
+      erzeugte Token und die IP-Adresse an Cloudflare. Eine Übermittlung in die USA ist dabei
+      möglich.<br />
+      <br />
+      Die Verarbeitung erfolgt auf Grundlage unserer berechtigten Interessen am Schutz vor
+      automatisierten Registrierungen und Missbrauch gem. Art. 6 Abs. 1 lit. f DSGVO. Nach eigenen
+      Angaben verarbeitet Cloudflare die Daten hierfür in unserem Auftrag und nutzt sie darüber
+      hinaus in eigener Verantwortung, um die Erkennung automatisierter Programme zu verbessern.
+      Datenschutzhinweise:
+      <a
+        href="https://www.cloudflare.com/turnstile-privacy-policy/"
+        rel="noopener noreferrer"
+        target="_blank"
+        >https://www.cloudflare.com/turnstile-privacy-policy/</a
+      >.
+    </p>
+
     <h3 id="dsg-hostingprovider">Hosting und E-Mail-Versand</h3>
     <p>
       Die von uns in Anspruch genommenen Hosting-Leistungen dienen der Zurverfügungstellung der

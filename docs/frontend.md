@@ -9,7 +9,7 @@ Referenzen: `tests/Feature/StaticPagesTest.php` (mehrere Routen per Data Provide
 - PHPUnit: `#[Test]`-Attribut (`PHPUnit\Framework\Attributes\Test`) und snake_case-Namen auf Englisch (`a_group_requires_a_name`). `/** @test */` wird nicht erkannt, solche Tests laufen still nicht.
 - Die Ewige Liste (`Group::EWIGE_LISTE_ID`) legt `Tests\TestCase` in jedem Test mit `RefreshDatabase` an; eigene Listen bekommen also IDs ab 2. Echte Spieler sind immer Mitglied der Ewigen Liste (`Group::find(Group::EWIGE_LISTE_ID)->addPlayer($player)`).
 - Der erste Benutzer einer Factory hat ID 1 und ist damit Admin (`Gate::before`); Berechtigungstests brauchen einen zweiten Benutzer. Benutzer- und Spieler-IDs laufen auseinander, nie gleichsetzen.
-- reCAPTCHA: `NoCaptcha::shouldReceive('verifyResponse')->andReturn(true)`.
+- Captcha (Turnstile): `services.turnstile.secret` setzen und die Antwort von Cloudflare per `Http::fake()` vorgeben, siehe `fakeTurnstile()` in `tests/Feature/AuthTest.php`.
 
 ## Komponententests
 
