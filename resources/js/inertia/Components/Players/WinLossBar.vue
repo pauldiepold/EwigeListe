@@ -14,8 +14,7 @@ defineProps<{
   <div class="space-y-1.5 text-sm">
     <div class="flex items-baseline justify-between gap-4">
       <p>
-        <span class="font-semibold text-highlighted">{{ label }}</span
-        >{{ ' ' }}
+        <span class="font-semibold text-highlighted">{{ label }}</span>{{ ' ' }}
         <span class="whitespace-nowrap text-muted">{{ formatGames(balance.total) }}</span>
       </p>
       <p v-if="balance.total > 0" class="font-semibold text-highlighted">
