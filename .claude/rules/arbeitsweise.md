@@ -3,13 +3,14 @@
 Branches, PRs, Merge und Deploy: `.claude/rules/ablauf.md`.
 
 - Ein Ticket setzt Claude selbst um, auch direkt nach einem Grilling: mit `mattpocock-skills:tdd`, unterwegs Typecheck und einzelne Tests, am Ende alle Prüfungen aus `CLAUDE.md`. Danach `mattpocock-skills:code-review` gegen den Stand vor der Arbeit, die Funde beheben und weiter nach `ablauf.md`. Wer als Subagent ein Ticket bekommt, folgt stattdessen seinem Auftrag.
-- Reine Doku- und Werkzeug-PRs (Markdown, Regeln, Skills, Hooks, Konfiguration der Entwicklungswerkzeuge) bekommen kein `code-review`: Die zwei Subagenten kosten dort viel und finden nur Kleinigkeiten.
+- Reine Doku- und Werkzeug-PRs (Markdown, Regeln, Skills, Hooks, Konfiguration der Entwicklungswerkzeuge) bekommen kein `code-review`.
 - Große Specs mit mehreren Tickets laufen über den Skill `etappen`. Starten kann ihn nur der User, deshalb `/etappen <Spec>` vorschlagen.
+- Issues mit `gh issue view <nr> --json number,title,body,labels,comments` lesen, PRs genauso mit `gh pr view`. `--comments` zeigt ohne Terminal nur die Kommentare, nicht den Text.
 - Ändert ein PR nur Markdown-Dateien, nicht auf die CI warten: Sobald er gemergt werden darf, gleich mergen.
 - Änderungen an Deploy-Workflows und Annahmen über den Prod-Betrieb (Queue, Cron, Server) nur nach Rückfrage bei Paul, auch wenn ein Review sie vorschlägt. Nichts über Prod behaupten, was das Repo nicht belegt.
 - Kleine Aufräumarbeiten im Umfeld des Tickets (Review-Funde, Inkonsistenzen in angefassten Dateien) gleich mit erledigen; nur Größeres als eigenes Issue abgrenzen.
 - Kleine Anfragen klein lösen. Übersteigt der „richtige“ Weg den Nutzen deutlich, die einfachste Variante wählen und in wenigen Sätzen begründen.
-- Paketmanager ist in allen Repos pnpm, nie npm oder yarn. Die Version steht in `packageManager` der `package.json` (zurzeit pnpm 11), das einzige Lockfile ist `pnpm-lock.yaml`. Freigaben für Build-Skripte stehen unter `allowBuilds` in der `pnpm-workspace.yaml`.
+- Paketmanager ist in allen Repos pnpm, nie npm oder yarn. Freigaben für Build-Skripte stehen unter `allowBuilds` in der `pnpm-workspace.yaml`.
 - Fehlt in der Shell ein Tool oder das Netzwerk, den User um die Ausführung bitten.
 
 ## Aufräumen

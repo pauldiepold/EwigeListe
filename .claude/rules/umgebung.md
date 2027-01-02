@@ -1,12 +1,11 @@
 # Umgebung der Laravel-Repos
 
-Fehlen `php` oder `composer` in der Shell, Paul um die Ausführung bitten. Python gibt es nicht, Hilfsskripte mit `node`.
+Python gibt es nicht, Hilfsskripte mit `node`.
 
 ## Format und Prüfungen
 
 - Nach jedem Edit/Write formatiert `.claude/hooks/post-edit.mjs` (Prettier, `php -l`, Pint). Dateien deshalb per Edit/Write ändern, nicht per Shell.
 - Vor jedem Commit prüft `.githooks/pre-commit` das Format, auch bei Änderungen per Shell; `pnpm install` aktiviert den Hook.
-- Welche Prüfungen vor einem PR grün sein müssen, steht im `CLAUDE.md` des Repos. Die CI prüft dasselbe.
 
 ## Staging-Deploy
 
@@ -16,7 +15,7 @@ Staging deployt nur manuell: ohne Rückfrage, wenn ein größeres Feature fertig
 
 ## Lokale Datenbank
 
-`./db-sync.sh` (Git Bash) holt den neuesten Prod-Dump per SSH (`DUMP_SSH_HOST`, `DUMP_SSH_PATH` in `.env`) oder sonst per FTP (`FTP_*`), legt die lokale Datenbank aus `.env` neu an, importiert ihn, ruft `migrate` auf und danach die Befehle aus `nachImport` in `.claude/projekt.json`. Mit `--uploads` holt es per SSH auch die Verzeichnisse aus `uploads` in `.claude/projekt.json`. Es läuft nur bei `APP_ENV=local`. Ohne `mysql` im PATH importiert es per `docker exec` in den MySQL-Container auf `DB_PORT`; der gehört allen Laravel-Repos gemeinsam und wird im Home Repo unter `lokal/` verwaltet. Läuft er nicht, bricht das Skript vor dem Download mit Hinweis ab.
+`./db-sync.sh` (Git Bash) legt die lokale Datenbank neu an, importiert den neuesten Prod-Dump und migriert; lokale Daten gehen dabei verloren. `--uploads` holt auch die Uploads. Einstellungen in `.env` und `.claude/projekt.json` beschreibt der Kopf des Skripts. Der MySQL-Container gehört allen Laravel-Repos gemeinsam und wird im Home Repo unter `lokal/` verwaltet.
 
 ## Herd-Workspaces
 
@@ -26,7 +25,7 @@ Staging deployt nur manuell: ohne Rückfrage, wenn ein größeres Feature fertig
 
 ## Cloud-Sessions
 
-`.claude/hooks/cloud-setup.sh` richtet die Session beim Start ein (PHP, `composer install`, `pnpm install`, Build, `.env` mit SQLite). Lokal tut der Hook nichts. Herd, die MySQL-Datenbank und `db-sync.sh` gibt es in der Cloud nicht; Tests laufen dort wie in der CI gegen SQLite.
+`.claude/hooks/cloud-setup.sh` richtet die Session beim Start ein. Herd, die MySQL-Datenbank und `db-sync.sh` gibt es in der Cloud nicht; Tests laufen dort wie in der CI gegen SQLite.
 
 ## Subagenten in Worktrees
 
