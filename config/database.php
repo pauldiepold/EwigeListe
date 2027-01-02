@@ -1,5 +1,7 @@
 <?php
 
+use Pdo\Mysql;
+
 return [
 
     /*
@@ -63,7 +65,7 @@ return [
             'strict' => true,
             'engine' => 'InnoDB',
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
                 // Lokal (MySQL im Docker-Container) kostet jede native Prepare-Runde rund 40 ms Latenz.
                 PDO::ATTR_EMULATE_PREPARES => env('DB_EMULATE_PREPARES') ? true : null,
             ]) : [],
@@ -84,7 +86,7 @@ return [
             'strict' => true,
             'engine' => 'InnoDB',
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
                 // Lokal (MySQL im Docker-Container) kostet jede native Prepare-Runde rund 40 ms Latenz.
                 PDO::ATTR_EMULATE_PREPARES => env('DB_EMULATE_PREPARES') ? true : null,
             ]) : [],
@@ -104,7 +106,7 @@ return [
             'strict' => true,
             'engine' => 'InnoDB',
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
                 // Lokal (MySQL im Docker-Container) kostet jede native Prepare-Runde rund 40 ms Latenz.
                 PDO::ATTR_EMULATE_PREPARES => env('DB_EMULATE_PREPARES') ? true : null,
             ]) : [],

@@ -28,8 +28,8 @@ Liegt außerhalb der App in einem eigenen Verzeichnis unter einer eigenen Domain
 
 ```php
 <?php
-exec("/usr/bin/php84 <PROD_PATH>/artisan queue:work --stop-when-empty --memory=384 --max-time=50 2>&1", $out, $result);
-exec("/usr/bin/php84 <PROD_PATH>/artisan schedule:run 2>&1", $out2, $result2);
+exec("/usr/bin/php85 <PROD_PATH>/artisan queue:work --stop-when-empty --memory=384 --max-time=50 2>&1", $out, $result);
+exec("/usr/bin/php85 <PROD_PATH>/artisan schedule:run 2>&1", $out2, $result2);
 
 echo "Ewige-Liste Queue:<br>Returncode: " .$result ."<br>";
 echo "Ausgabe des Scripts: " ."<br>";
@@ -49,7 +49,7 @@ Die Staging-Fassung ist identisch, nur mit `<STAGING_PATH>`. Der Cron ruft `http
 ### Die Optionen von `queue:work`
 
 - `--stop-when-empty`: Der Worker beendet sich, sobald die Queue leer ist. Im Alltag ist sie das sofort, der Aufruf dauert dann nur Sekundenbruchteile.
-- `--memory=384`: Der Worker prüft **nach** jedem Job seinen Speicher und beendet sich sauber (Exit-Code 12), wenn er mehr als 384 MB belegt. Ohne die Option gilt 128 MB; dann stoppt er bei einer Neuberechnung schon nach ein, zwei `UpdateProfile`-Jobs. Die harte Grenze ist das `memory_limit` der PHP-CLI (auf Prod 512 MB, `php84 -r 'echo ini_get("memory_limit");'`). Wird sie mitten im Job erreicht, bricht der Job mit „Allowed memory size exhausted“ ab. Deshalb liegt `--memory` mit gut 128 MB Abstand darunter, damit ein weiterer Job noch hineinpasst. Ein `--memory` über dem `memory_limit` würde nie greifen.
+- `--memory=384`: Der Worker prüft **nach** jedem Job seinen Speicher und beendet sich sauber (Exit-Code 12), wenn er mehr als 384 MB belegt. Ohne die Option gilt 128 MB; dann stoppt er bei einer Neuberechnung schon nach ein, zwei `UpdateProfile`-Jobs. Die harte Grenze ist das `memory_limit` der PHP-CLI (auf Prod 512 MB, `php85 -r 'echo ini_get("memory_limit");'`). Wird sie mitten im Job erreicht, bricht der Job mit „Allowed memory size exhausted“ ab. Deshalb liegt `--memory` mit gut 128 MB Abstand darunter, damit ein weiterer Job noch hineinpasst. Ein `--memory` über dem `memory_limit` würde nie greifen.
 - `--max-time=50`: Der Worker beendet sich nach spätestens 50 Sekunden (nach dem laufenden Job). Damit
   - überschneiden sich die minütlichen Aufrufe praktisch nie,
   - kommt `schedule:run` noch in derselben Minute dran (siehe unten),
@@ -91,7 +91,7 @@ php artisan queue:work --stop-when-empty --memory=384
 
 - **Datenmenge:** Prod hat knapp 30.000 Spiele, 30 Listen und 150 Benutzer (Stand Oktober 2026). Lokale Laufzeiten sagen deshalb wenig aus. Aussagen zur Performance auf Prod-Mengen beziehen und auf Staging prüfen, das mit einem Prod-Dump läuft.
 - **Schema:** Alte Migrationen nutzen `$table->float('x', 3, 1)`. Laravel 13 ignoriert die Nachkommastellen, frische Datenbanken bekommen plain `float`, und die Tests laufen auf SQLite ohne Wertebereich. Prod wurde 2019 angelegt und hat echtes `float(3,1)` (maximal 99,9). Beim Schreiben in alte Float-Spalten (z. B. `profiles`) den Prod-Typ aus der Migration ablesen, nicht aus der lokalen Datenbank. Grün in lokal und CI beweist für Wertebereiche nichts; in #30 scheiterte eine Datenmigration deshalb erst auf Staging.
-- **SSH-Umgebung:** Der Hoster kann sie neu aufsetzen (zuletzt Dezember 2026). Dabei geht alles außerhalb des Webverzeichnisses `<BASE_PATH>` verloren, und `HOME` steht beim Login auf `/`. Deshalb liegt nvm in `<BASE_PATH>/.nvm`, und die Deploy-Workflows setzen `HOME` selbst. `php` kann danach eine alte Version sein (zuletzt 7.4); deshalb verlinken sie `<BASE_PATH>/bin/php` auf `/usr/bin/php84` und stellen `<BASE_PATH>/bin` im `PATH` voran. Den Hostkey von GitHub schreiben sie bei jedem Lauf nach `<BASE_PATH>/.ssh/known_hosts_github`. Scheitert `git fetch` trotzdem mit „Host key verification failed“, hat GitHub den Key vermutlich gewechselt: mit `https://api.github.com/meta` abgleichen und in beiden Workflows ersetzen.
+- **SSH-Umgebung:** Der Hoster kann sie neu aufsetzen (zuletzt Dezember 2026). Dabei geht alles außerhalb des Webverzeichnisses `<BASE_PATH>` verloren, und `HOME` steht beim Login auf `/`. Deshalb liegt nvm in `<BASE_PATH>/.nvm`, und die Deploy-Workflows setzen `HOME` selbst. `php` kann danach eine alte Version sein (zuletzt 7.4); deshalb verlinken sie `<BASE_PATH>/bin/php` auf `/usr/bin/php85` und stellen `<BASE_PATH>/bin` im `PATH` voran. Den Hostkey von GitHub schreiben sie bei jedem Lauf nach `<BASE_PATH>/.ssh/known_hosts_github`. Scheitert `git fetch` trotzdem mit „Host key verification failed“, hat GitHub den Key vermutlich gewechselt: mit `https://api.github.com/meta` abgleichen und in beiden Workflows ersetzen.
 - **Queue beim Deploy:** Für eine leere Queue sorgt Paul selbst. Kein `queue:restart` und keinen dauerhaften Worker in die Deploy-Workflows einbauen.
 
 ## Fehlersuche
