@@ -7,7 +7,7 @@ use App\Services\PendingSocialiteLink;
 use Illuminate\Auth\Events\Login;
 
 /**
- * Jeder Login hängt eine gemerkte Google- oder Facebook-Identität an, auch der direkt nach der
+ * Jeder Login hängt eine gemerkte Google-Identität an, auch der direkt nach der
  * Registrierung. So braucht weder das Login- noch das Registrierungsformular davon zu wissen.
  */
 class LinkPendingSocialiteUser

@@ -6,7 +6,7 @@ use App\Models\SocialiteUser;
 use App\Models\User;
 
 /**
- * Eine Google- oder Facebook-Identität ohne Konto, die sich die Session vom OAuth-Callback bis
+ * Eine Google-Identität ohne Konto, die sich die Session vom OAuth-Callback bis
  * zum Login bzw. zur Registrierung merkt. Nur so ist belegt, dass sie der Person gehört; eine ID
  * aus URL oder Formular ließe sich fälschen (#56).
  *

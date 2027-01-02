@@ -56,8 +56,8 @@ function resetCaptcha(): void {
   }
 }
 
-function navigateToProvider(provider: string): void {
-  window.location.href = socialite.url(provider);
+function navigateToGoogle(): void {
+  window.location.href = socialite.url('google');
 }
 
 function submit(): void {
@@ -100,24 +100,14 @@ function renderCaptcha(): void {
         </template>
 
         <div class="space-y-6">
-          <div class="space-y-3">
-            <UButton
-              block
-              color="neutral"
-              variant="outline"
-              icon="i-lucide-globe"
-              label="Mit Google registrieren"
-              @click="navigateToProvider('google')"
-            />
-            <UButton
-              block
-              color="neutral"
-              variant="outline"
-              icon="i-lucide-users"
-              label="Mit Facebook registrieren"
-              @click="navigateToProvider('facebook')"
-            />
-          </div>
+          <UButton
+            block
+            color="neutral"
+            variant="outline"
+            icon="i-lucide-globe"
+            label="Mit Google registrieren"
+            @click="navigateToGoogle"
+          />
 
           <USeparator label="Oder mit E-Mail registrieren" />
 
