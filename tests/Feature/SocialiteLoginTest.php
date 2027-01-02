@@ -16,7 +16,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * Eine Google- oder Facebook-Identität ohne Konto merkt sich die Session bis zum Login bzw. zur
+ * Eine Google-Identität ohne Konto merkt sich die Session bis zum Login bzw. zur
  * Registrierung. Ihre ID kommt nie aus URL oder Formular, sonst ließe sie sich fälschen (#56).
  */
 class SocialiteLoginTest extends TestCase
@@ -168,6 +168,15 @@ class SocialiteLoginTest extends TestCase
             ]);
 
         $this->assertGuest();
+    }
+
+    #[Test]
+    public function facebook_is_no_longer_a_provider(): void
+    {
+        Socialite::shouldReceive('driver')->never();
+
+        $this->get(route('auth.socialite', 'facebook'))->assertRedirect(route('login'));
+        $this->get(route('auth.socialite.callback', 'facebook'))->assertRedirect(route('login'));
     }
 
     private function rememberUnknownIdentity(string $email): SocialiteUser

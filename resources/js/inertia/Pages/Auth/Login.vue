@@ -54,15 +54,6 @@ const providers = computed(() => [
       window.location.href = socialite.url('google');
     },
   },
-  {
-    label: 'Mit Facebook anmelden',
-    icon: 'i-lucide-users',
-    color: 'neutral' as const,
-    variant: 'outline' as const,
-    onClick: () => {
-      window.location.href = socialite.url('facebook');
-    },
-  },
 ]);
 
 function onSubmit(event: FormSubmitEvent<LoginData>): void {

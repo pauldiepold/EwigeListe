@@ -18,7 +18,7 @@ use Symfony\Component\HttpFoundation\RedirectResponse as SymfonyRedirectResponse
 
 class SocialiteController extends Controller
 {
-    private const PROVIDERS = ['google', 'facebook'];
+    private const PROVIDERS = ['google'];
 
     public function redirect(string $provider): SymfonyRedirectResponse
     {

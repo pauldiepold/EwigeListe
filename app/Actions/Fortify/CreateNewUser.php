@@ -20,7 +20,7 @@ class CreateNewUser implements CreatesNewUsers
     ) {}
 
     /**
-     * Mit gemerkter Google- oder Facebook-Identität entfallen Captcha und Passwort; der Benutzer
+     * Mit gemerkter Google-Identität entfallen Captcha und Passwort; der Benutzer
      * bekommt ein Zufallspasswort. Die Verknüpfung übernimmt der Login direkt danach
      * (`LinkPendingSocialiteUser`). Vortäuschen lässt sich das nicht, die Identität kommt aus der
      * Session.
