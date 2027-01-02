@@ -26,9 +26,9 @@
       abzuwehren. Die Logdateien werden nach spätestens 7 Tagen gelöscht.
     </p>
     <p>
-      Tritt in der App ein Fehler auf, protokolliert sie technische Angaben dazu, bei Angemeldeten
-      auch die Nummer des Kontos. Wir nutzen sie nur zur Fehlersuche und bewahren sie nicht länger
-      auf, als es dafür nötig ist.
+      Tritt in der App ein Fehler auf, protokolliert sie technische Angaben. Bist du angemeldet,
+      gehört auch die Nummer deines Kontos dazu. Wir nutzen sie nur zur Fehlersuche und bewahren sie
+      nicht länger auf, als es dafür nötig ist.
     </p>
     <p>
       Rechtsgrundlage ist unser berechtigtes Interesse an einer sicheren und funktionierenden
@@ -38,9 +38,11 @@
     <h3 id="konto">Konto</h3>
     <p>
       Für ein Konto brauchen wir deinen Vor- und Nachnamen, deine E-Mail-Adresse und ein Passwort.
-      Das Passwort speichern wir nur als Hash. Ohne diese Angaben ist keine Registrierung möglich.
-      Ein Avatar ist freiwillig. Deine E-Mail-Adresse nutzen wir für die Anmeldung, zum Zurücksetzen
-      des Passworts und für wichtige Nachrichten zu deinem Konto.
+      Das Passwort speichern wir nur als Hash; bei der Anmeldung mit Google brauchst du keins. Ohne
+      diese Angaben ist keine Registrierung möglich. Ein Avatar ist freiwillig. Lädst du einen neuen
+      hoch, bleiben die bisherigen Bilder gespeichert, bis du ihre Löschung verlangst. Deine
+      E-Mail-Adresse nutzen wir für die Anmeldung, zum Zurücksetzen des Passworts und für wichtige
+      Nachrichten zu deinem Konto.
     </p>
     <p>
       Rechtsgrundlage ist die Nutzungsvereinbarung mit dir (Art. 6 Abs. 1 lit. b DSGVO), beim Avatar
@@ -62,14 +64,14 @@
       </li>
       <li>Ohne Anmeldung zeigt die Startseite die Rekorde der Ewigen Liste mit Vornamen.</li>
       <li>
-        Die Bilddatei eines Avatars lässt sich auch ohne Anmeldung abrufen, wenn jemand ihre genaue
+        Die Bilddateien der Avatare lassen sich auch ohne Anmeldung abrufen, wenn jemand die genaue
         Adresse kennt.
       </li>
     </ul>
     <p>
       Rechtsgrundlage ist die Nutzungsvereinbarung mit dir (Art. 6 Abs. 1 lit. b DSGVO), im Übrigen
-      das gemeinsame Interesse aller Beteiligten an vollständigen Ergebnissen und Statistiken (Art.
-      6 Abs. 1 lit. f DSGVO).
+      das berechtigte Interesse aller, die mitspielen, an vollständigen Ergebnissen und Statistiken
+      (Art. 6 Abs. 1 lit. f DSGVO).
     </p>
 
     <h3 id="schnellregistrierung">Wenn dich jemand anderes eingetragen hat</h3>
@@ -91,7 +93,7 @@
     </p>
     <p>
       Name, E-Mail-Adresse und Kennung speichern wir, um dein Google-Konto wiederzuerkennen. Brichst
-      du die Registrierung ab, löschen wir sie nach spätestens zwei Tagen. Rechtsgrundlage ist die
+      du die Registrierung ab, löschen wir sie nach spätestens einer Woche. Rechtsgrundlage ist die
       Nutzungsvereinbarung mit dir (Art. 6 Abs. 1 lit. b DSGVO).
     </p>
     <p>
@@ -148,9 +150,13 @@
       <li>ein Sicherheits-Cookie (XSRF-TOKEN), das Formulare vor Missbrauch schützt,</li>
       <li>
         ein Cookie für „Angemeldet bleiben“, das bis zu 400 Tage gilt und beim Abmelden gelöscht
-        wird; bei der Anmeldung mit Google wird es immer gesetzt,
+        wird; meldest du dich mit einem verknüpften Google-Konto an, wird es immer gesetzt,
       </li>
-      <li>deine Wahl zwischen hellem und dunklem Design im lokalen Speicher.</li>
+      <li>deine Wahl zwischen hellem und dunklem Design im lokalen Speicher,</li>
+      <li>
+        nach dem Öffnen einer Runde ebenfalls im lokalen Speicher, auf welchem Weg und wie schnell
+        die Verbindung zu Pusher zuletzt zustande kam.
+      </li>
     </ul>
     <p>
       Eine Einwilligung ist dafür nicht erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Du kannst die Daten
@@ -179,10 +185,10 @@
       <a href="mailto:webmaster@ewige-liste.de">webmaster@ewige-liste.de</a>.
     </p>
     <p>
-      Wir löschen dann deine E-Mail-Adresse, dein Passwort, deinen Avatar und die Verknüpfung mit
-      Google und ersetzen deinen Namen durch einen Platzhalter. Die Ergebnisse deiner Spiele bleiben
-      ohne deinen Namen erhalten, weil sonst die Runden und Statistiken der anderen nicht mehr
-      stimmen würden.
+      Wir löschen dann deine E-Mail-Adresse, dein Passwort, alle deine Avatare und die Verknüpfung
+      mit Google und ersetzen deinen Namen durch einen Platzhalter. Die Ergebnisse deiner Spiele
+      bleiben ohne deinen Namen erhalten, weil sonst die Runden und Statistiken der anderen nicht
+      mehr stimmen würden.
     </p>
 
     <h3 id="rechte">Deine Rechte</h3>

@@ -13,7 +13,8 @@ class SocialiteUser extends Model
     protected $fillable = ['user_id', 'provider', 'provider_id', 'name', 'email'];
 
     /**
-     * Identitäten ohne Benutzer: Die Registrierung wurde abgebrochen.
+     * Identitäten ohne Benutzer: Die Registrierung wurde abgebrochen. Die Datenschutzerklärung
+     * sagt die Löschung nach spätestens einer Woche zu.
      *
      * @return Builder<SocialiteUser>
      */
