@@ -4,6 +4,13 @@
  */
 export default {
   router: 'inertia',
+  // Icons kommen mit der App, sonst lädt sie der Browser von `api.iconify.design`. Der Scan lässt
+  // `.ts` in der Voreinstellung aus, dort stehen aber auch Icon-Namen.
+  icon: {
+    clientBundle: {
+      scan: { globInclude: ['resources/js/inertia/**/*.{vue,ts}'] },
+    },
+  },
   ui: {
     colors: {
       primary: 'orange',

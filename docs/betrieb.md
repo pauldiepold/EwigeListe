@@ -64,6 +64,7 @@ Startet die Befehle aus `routes/console.php`, die in genau dieser Minute fällig
 | Befehl | Zeitpunkt | Hinweis |
 |---|---|---|
 | `stats:recalculate` | am 1. jedes Monats, 04:10 | stellt alle Profile und Listenmonate neu in die Queue, damit „in diesem Monat“ nach dem Monatswechsel stimmt |
+| `model:prune` | täglich 03:50 | löscht Google-Identitäten ohne Benutzer, die älter als ein Tag sind (abgebrochene Registrierung). Die Datenschutzerklärung sagt spätestens eine Woche zu, das lässt Luft für ausgefallene Läufe |
 | `telescope:prune` | täglich 03:55, nur `local` | Telescope ist auf Prod und Staging nicht registriert |
 
 `schedule:run` holt verpasste Minuten nicht nach. Deshalb muss der Worker davor rechtzeitig enden (`--max-time=50`). Auf Staging läuft das Skript nur alle 5 Minuten; 04:10 trifft trotzdem, solange der Cron auf vollen Fünf-Minuten-Schritten liegt.

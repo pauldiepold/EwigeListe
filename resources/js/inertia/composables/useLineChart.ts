@@ -65,7 +65,7 @@ export function useLineChart(
 
       destroyChart();
 
-      Chart.defaults.font.family = '"Open Sans"';
+      Chart.defaults.font.family = '"Open Sans Variable"';
 
       chart = new Chart(canvasRef.value, {
         type: 'line',
