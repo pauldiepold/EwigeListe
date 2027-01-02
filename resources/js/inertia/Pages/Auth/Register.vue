@@ -1,44 +1,15 @@
-<script lang="ts">
-/**
- * Lädt die reCAPTCHA-API einmal pro App. Erst der `onload`-Callback der API garantiert,
- * dass `grecaptcha.render` bereit ist; das Script-`onload` kommt dafür zu früh. Das Promise
- * liegt auf Modulebene, damit es SPA-Navigation überlebt: Kommt man auf die Seite zurück,
- * während das Script noch lädt, wartet die neue Instanz auf dasselbe Promise.
- */
-let recaptchaLoaded: Promise<void> | null = null;
-
-function loadRecaptcha(): Promise<void> {
-  recaptchaLoaded ??= new Promise((resolve, reject) => {
-    window.onRecaptchaLoad = () => resolve();
-    const script = document.createElement('script');
-    script.src =
-      'https://www.google.com/recaptcha/api.js?onload=onRecaptchaLoad&render=explicit&hl=de';
-    script.async = true;
-    script.defer = true;
-    // Ladefehler (Netz, Adblocker): beim nächsten Besuch der Seite neu versuchen.
-    script.onerror = () => {
-      script.remove();
-      recaptchaLoaded = null;
-      reject(new Error('reCAPTCHA konnte nicht geladen werden.'));
-    };
-    document.head.appendChild(script);
-  });
-  return recaptchaLoaded;
-}
-</script>
-
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { useTemplateRef } from 'vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
+import TurnstileWidget from '@/Components/Auth/TurnstileWidget.vue';
 import { login, register } from '@/routes';
 import { socialite } from '@/routes/auth';
 import type { RegisterProps } from '@/types/auth';
 
-const props = defineProps<RegisterProps>();
+defineProps<RegisterProps>();
 
-const captchaWidgetId = ref<number | null>(null);
-const captchaContainer = ref<HTMLDivElement | null>(null);
+const captcha = useTemplateRef('captcha');
 
 const form = useForm({
   first_name: '',
@@ -46,15 +17,8 @@ const form = useForm({
   email: '',
   password: '',
   password_confirmation: '',
-  'g-recaptcha-response': '',
+  'cf-turnstile-response': '',
 });
-
-function resetCaptcha(): void {
-  if (captchaWidgetId.value !== null && window.grecaptcha) {
-    window.grecaptcha.reset(captchaWidgetId.value);
-    form['g-recaptcha-response'] = '';
-  }
-}
 
 function navigateToGoogle(): void {
   window.location.href = socialite.url('google');
@@ -62,29 +26,8 @@ function navigateToGoogle(): void {
 
 function submit(): void {
   form.post(register.url(), {
-    onError: resetCaptcha,
+    onError: () => captcha.value?.reset(),
     onFinish: () => form.reset('password', 'password_confirmation'),
-  });
-}
-
-onMounted(() => {
-  loadRecaptcha()
-    .then(renderCaptcha)
-    .catch(() => undefined);
-});
-
-function renderCaptcha(): void {
-  if (!captchaContainer.value || captchaWidgetId.value !== null) {
-    return;
-  }
-  captchaWidgetId.value = window.grecaptcha.render(captchaContainer.value, {
-    sitekey: props.captchaSiteKey,
-    callback: (token: string) => {
-      form['g-recaptcha-response'] = token;
-    },
-    'expired-callback': () => {
-      form['g-recaptcha-response'] = '';
-    },
   });
 }
 </script>
@@ -161,8 +104,12 @@ function renderCaptcha(): void {
               />
             </UFormField>
 
-            <UFormField :error="form.errors['g-recaptcha-response']">
-              <div ref="captchaContainer" />
+            <UFormField :error="form.errors['cf-turnstile-response']">
+              <TurnstileWidget
+                ref="captcha"
+                v-model:token="form['cf-turnstile-response']"
+                :site-key="captchaSiteKey"
+              />
             </UFormField>
 
             <UButton

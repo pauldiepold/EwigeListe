@@ -1,19 +1,28 @@
+/** Die genutzten Optionen von `turnstile.render`. */
+export type TurnstileOptions = {
+  sitekey: string;
+  language: string;
+  theme: 'light' | 'dark' | 'auto';
+  size: 'normal' | 'flexible' | 'compact';
+  'response-field': boolean;
+  callback: (token: string) => void;
+  'expired-callback': () => void;
+  'error-callback': () => void;
+  'unsupported-callback': () => void;
+};
+
+export type TurnstileRender = (container: HTMLElement, options: TurnstileOptions) => string;
+
 declare global {
   interface Window {
-    grecaptcha: {
-      render: (
-        container: HTMLElement,
-        params: {
-          sitekey: string;
-          callback: (token: string) => void;
-          'expired-callback': () => void;
-        },
-      ) => number;
-      reset: (widgetId: number) => void;
-      ready: (callback: () => void) => void;
+    /** Erst nach dem Laden der Turnstile-API vorhanden. */
+    turnstile?: {
+      render: TurnstileRender;
+      reset: (widgetId: string) => void;
+      remove: (widgetId: string) => void;
     };
-    /** Von der reCAPTCHA-API per `onload=` aufgerufen, sobald `grecaptcha.render` bereit ist. */
-    onRecaptchaLoad?: () => void;
+    /** Von der Turnstile-API per `onload=` aufgerufen, sobald `turnstile.render` bereit ist. */
+    onTurnstileLoad?: () => void;
   }
 }
 

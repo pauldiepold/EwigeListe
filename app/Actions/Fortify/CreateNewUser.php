@@ -4,6 +4,7 @@ namespace App\Actions\Fortify;
 
 use App\Concerns\PasswordValidationRules;
 use App\Models\User;
+use App\Rules\Turnstile;
 use App\Services\PendingSocialiteLink;
 use App\Services\PlayerRegistration;
 use Illuminate\Support\Facades\Validator;
@@ -36,10 +37,9 @@ class CreateNewUser implements CreatesNewUsers
             'last_name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => $viaSocialite ? [] : $this->passwordRules(),
-            'g-recaptcha-response' => $viaSocialite ? [] : ['required', 'captcha'],
+            'cf-turnstile-response' => $viaSocialite ? [] : ['bail', 'required', 'string', new Turnstile],
         ], [
-            'g-recaptcha-response.required' => 'Bitte bestätige, dass du kein Roboter bist.',
-            'g-recaptcha-response.captcha' => 'reCAPTCHA-Fehler! Versuche es später erneut oder wende dich an die Administration.',
+            'cf-turnstile-response.required' => 'Bitte bestätige, dass du kein Roboter bist.',
         ])->validate();
 
         return $this->playerRegistration->register(

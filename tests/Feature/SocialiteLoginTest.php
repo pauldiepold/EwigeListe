@@ -139,7 +139,7 @@ class SocialiteLoginTest extends TestCase
             'last_name' => 'Mustermann',
             'email' => 'bot@example.com',
             'socialiteUserId' => $socialiteUser->id,
-        ])->assertSessionHasErrors(['password', 'g-recaptcha-response']);
+        ])->assertSessionHasErrors(['password', 'cf-turnstile-response']);
 
         $this->assertGuest();
         $this->assertNull($socialiteUser->fresh()->user_id);

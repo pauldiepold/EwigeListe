@@ -52,7 +52,7 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::loginView(fn () => Inertia::render('Auth/Login'));
 
         Fortify::registerView(fn () => Inertia::render('Auth/Register', [
-            'captchaSiteKey' => config('captcha.sitekey'),
+            'captchaSiteKey' => config('services.turnstile.site_key'),
         ]));
 
         Fortify::requestPasswordResetLinkView(fn () => Inertia::render('Auth/ForgotPassword'));
