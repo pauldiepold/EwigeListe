@@ -17,8 +17,9 @@ function separator(index: number, count: number): string {
 <template>
   <span class="text-muted">
     <template v-for="(holder, index) in holders" :key="index">
-      <ProfileLink :href="holder.path" class="text-muted!">{{ holder.firstName }}</ProfileLink
-      >{{ separator(index, holders.length) }}
+      <ProfileLink :href="holder.path" class="text-muted!">{{ holder.firstName }}</ProfileLink>{{
+        separator(index, holders.length)
+      }}
     </template>
   </span>
 </template>

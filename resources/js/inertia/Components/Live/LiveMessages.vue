@@ -57,8 +57,9 @@ watch(newestMessage, (next) => {
     <p v-if="items.length === 0" class="px-2 pb-2 text-muted">Noch keine Meldungen.</p>
     <ul v-else class="space-y-1 overflow-y-auto px-2 pb-2">
       <li v-for="item in items" :key="item.key">
-        <b v-if="item.name !== null" class="text-highlighted">{{ `${item.name} ` }}</b
-        >{{ item.text }}
+        <b v-if="item.name !== null" class="text-highlighted">{{ `${item.name} ` }}</b>{{
+          item.text
+        }}
       </li>
     </ul>
   </section>
