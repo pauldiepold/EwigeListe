@@ -45,6 +45,8 @@ class AuthTest extends TestCase
     #[Test]
     public function registration_names_the_missing_first_and_last_name(): void
     {
+        NoCaptcha::shouldReceive('verifyResponse')->once()->andReturn(true);
+
         $this->post('register', [...$this->registrationAttributes(), 'first_name' => '', 'last_name' => ''])
             ->assertSessionHasErrors([
                 'first_name' => 'Vorname muss ausgefüllt sein.',
@@ -55,6 +57,8 @@ class AuthTest extends TestCase
     #[Test]
     public function registration_rejects_a_password_shorter_than_eight_characters(): void
     {
+        NoCaptcha::shouldReceive('verifyResponse')->once()->andReturn(true);
+
         $this->post('register', [...$this->registrationAttributes(), 'password' => 'kurz123', 'password_confirmation' => 'kurz123'])
             ->assertSessionHasErrors(['password' => 'Passwort muss mindestens 8 Zeichen lang sein.']);
 
