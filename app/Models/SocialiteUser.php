@@ -2,11 +2,25 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 
 class SocialiteUser extends Model
 {
-    protected $fillable = ['user_id', 'provider', 'provider_id', 'name', 'email', 'avatar'];
+    use MassPrunable;
+
+    protected $fillable = ['user_id', 'provider', 'provider_id', 'name', 'email'];
+
+    /**
+     * Identitäten ohne Benutzer: Die Registrierung wurde abgebrochen.
+     *
+     * @return Builder<SocialiteUser>
+     */
+    public function prunable(): Builder
+    {
+        return static::query()->whereNull('user_id')->where('created_at', '<=', now()->subDay());
+    }
 
     public function user()
     {
@@ -27,7 +41,6 @@ class SocialiteUser extends Model
                 'provider_id' => $providerUser->getId(),
                 'name' => $providerUser->getName(),
                 'email' => $providerUser->getEmail(),
-                'avatar' => $providerUser->getAvatar(),
             ]);
 
             return $socialiteUser;

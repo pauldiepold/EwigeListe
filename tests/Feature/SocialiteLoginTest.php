@@ -7,6 +7,8 @@ use App\Models\User;
 use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
+use Illuminate\Console\Scheduling\Event;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Laravel\Socialite\Facades\Socialite;
@@ -177,6 +179,31 @@ class SocialiteLoginTest extends TestCase
 
         $this->get(route('auth.socialite', 'facebook'))->assertRedirect(route('login'));
         $this->get(route('auth.socialite.callback', 'facebook'))->assertRedirect(route('login'));
+    }
+
+    #[Test]
+    public function identities_without_a_user_are_deleted_after_a_day(): void
+    {
+        $abandoned = $this->socialiteUser('alt@example.com');
+        $linked = $this->socialiteUser('verknuepft@example.com');
+        $linked->update(['user_id' => User::factory()->create()->id]);
+        $this->travel(25)->hours();
+        $recent = $this->socialiteUser('neu@example.com');
+
+        $this->artisan('model:prune')->assertSuccessful();
+
+        $this->assertModelMissing($abandoned);
+        $this->assertModelExists($linked);
+        $this->assertModelExists($recent);
+    }
+
+    #[Test]
+    public function the_pruning_runs_daily(): void
+    {
+        $event = collect(app(Schedule::class)->events())
+            ->sole(fn (Event $event): bool => str_contains((string) $event->command, 'model:prune'));
+
+        $this->assertSame('50 3 * * *', $event->expression);
     }
 
     private function rememberUnknownIdentity(string $email): SocialiteUser

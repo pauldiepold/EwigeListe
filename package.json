@@ -14,6 +14,10 @@
     "test:js": "vitest run"
   },
   "devDependencies": {
+    "@fontsource-variable/open-sans": "^6.0.2",
+    "@fontsource-variable/raleway": "^6.0.2",
+    "@iconify-json/lucide": "^1.2.171",
+    "@iconify-json/tabler": "^1.2.56",
     "@inertiajs/core": "^3.12.0",
     "@laravel/vite-plugin-wayfinder": "^0.1.15",
     "@tailwindcss/vite": "^4.3.5",

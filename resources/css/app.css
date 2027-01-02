@@ -1,6 +1,6 @@
-/* Google Fonts */
-@import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&family=Raleway:wght@400;600;700&display=swap')
-layer(base);
+/* Schriften liefert die App selbst aus, nicht Google. */
+@import '@fontsource-variable/open-sans' layer(base);
+@import '@fontsource-variable/raleway' layer(base);
 
 @import 'tailwindcss';
 @import '@nuxt/ui';
@@ -57,7 +57,7 @@ layer(base);
 }
 
 @theme {
-  --font-heading: Raleway, sans-serif;
+  --font-heading: 'Raleway Variable', sans-serif;
 
   /* Ab hier passen die Beschriftungen der Navigation in eine Zeile. */
   --breakpoint-lg: 1124px;
@@ -97,7 +97,7 @@ layer(base);
   }
 
   body {
-    font-family: 'Open Sans', sans-serif;
+    font-family: 'Open Sans Variable', sans-serif;
   }
 
   h1,
