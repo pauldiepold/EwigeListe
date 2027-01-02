@@ -26,8 +26,11 @@ function navigateToGoogle(): void {
 
 function submit(): void {
   form.post(register.url(), {
-    onError: () => captcha.value?.reset(),
-    onFinish: () => form.reset('password', 'password_confirmation'),
+    // Auch nach Server- und Netzwerkfehlern; nach der Registrierung ist das Widget schon weg.
+    onFinish: () => {
+      form.reset('password', 'password_confirmation');
+      captcha.value?.reset();
+    },
   });
 }
 </script>

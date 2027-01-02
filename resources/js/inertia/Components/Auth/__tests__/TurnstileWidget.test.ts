@@ -2,6 +2,7 @@ import { screen, waitFor } from '@testing-library/vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 import { renderWithUi } from '@/testing/renderWithUi';
+import { holdScripts } from '@/testing/scripts';
 import type { TurnstileOptions, TurnstileRender } from '@/types/auth';
 
 const loadErrorText = /Die Sicherheitsprüfung konnte nicht geladen werden/;
@@ -35,16 +36,7 @@ beforeEach(async () => {
   vi.resetModules();
   TurnstileWidget = (await import('@/Components/Auth/TurnstileWidget.vue')).default;
 
-  // happy-dom soll das Script nicht wirklich laden.
-  scripts = [];
-  const appendChild = document.head.appendChild.bind(document.head);
-  vi.spyOn(document.head, 'appendChild').mockImplementation((node) => {
-    if (node instanceof HTMLScriptElement) {
-      scripts.push(node);
-      return node;
-    }
-    return appendChild(node);
-  });
+  scripts = holdScripts();
 });
 
 afterEach(() => {
@@ -90,6 +82,14 @@ describe('Turnstile-Widget', () => {
     expect(scripts).toHaveLength(2);
     await finishLoading();
     expect(screen.queryByText(loadErrorText)).toBeNull();
+  });
+
+  it('zeigt den Hinweis auch, wenn ein Blocker das Script durch ein leeres ersetzt', async () => {
+    renderWithUi(TurnstileWidget, { siteKey: 'key' });
+
+    scripts[0].onload?.(new Event('load'));
+
+    await screen.findByText(loadErrorText);
   });
 
   it('zeigt den Hinweis bei einem Fehler von Turnstile, bis ein neuer Versuch gelingt', async () => {

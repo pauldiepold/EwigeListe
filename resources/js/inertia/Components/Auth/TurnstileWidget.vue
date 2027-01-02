@@ -15,10 +15,17 @@ function loadTurnstile(): Promise<void> {
       'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit';
     script.async = true;
     // Ladefehler (Netz, Adblocker): beim nächsten Besuch der Seite neu versuchen.
-    script.onerror = () => {
+    const fail = () => {
       script.remove();
       turnstileLoaded = null;
       reject(new Error('Turnstile konnte nicht geladen werden.'));
+    };
+    script.onerror = fail;
+    // Manche Blocker liefern statt eines Fehlers ein leeres Script.
+    script.onload = () => {
+      if (!window.turnstile) {
+        fail();
+      }
     };
     document.head.appendChild(script);
   });
@@ -68,7 +75,7 @@ function renderWidget(): void {
   });
 }
 
-/** Ein Token gilt nur einmal: nach jedem abgelehnten Absenden ein neues holen. */
+/** Ein Token gilt nur einmal: nach jedem gescheiterten Absenden ein neues holen. */
 function reset(): void {
   token.value = '';
   if (widgetId !== null) {

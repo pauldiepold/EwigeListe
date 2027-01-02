@@ -9,6 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Inertia\Testing\AssertableInertia as Assert;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -194,11 +195,14 @@ class AuthTest extends TestCase
 
     private function assertCaptchaUnavailable(): void
     {
+        Log::spy();
+
         $this->post('register', $this->registrationAttributes())->assertSessionHasErrors([
             'cf-turnstile-response' => 'Die Sicherheitsprüfung ist gerade nicht verfügbar. Versuche es später erneut oder wende dich an die Administration.',
         ]);
 
         $this->assertGuest();
+        Log::shouldHaveReceived('error')->once();
     }
 
     /**

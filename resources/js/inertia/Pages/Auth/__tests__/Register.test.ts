@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import Register from '@/Pages/Auth/Register.vue';
 import { fakeVisits } from '@/testing/fakeVisits';
 import { renderWithUi } from '@/testing/renderWithUi';
+import { holdScripts } from '@/testing/scripts';
 import type { TurnstileRender } from '@/types/auth';
 
 const page = vi.hoisted(() => ({
@@ -25,10 +26,7 @@ afterEach(() => {
 
 describe('Registrieren', () => {
   it('schickt das Captcha-Token mit und holt nach einem Fehler ein neues', async () => {
-    const appendChild = document.head.appendChild.bind(document.head);
-    vi.spyOn(document.head, 'appendChild').mockImplementation((node) =>
-      node instanceof HTMLScriptElement ? node : appendChild(node),
-    );
+    holdScripts();
     const post = fakeVisits('post', { errors: { email: 'E-Mail ist schon vergeben.' } });
     const render = vi.fn<TurnstileRender>(() => 'widget-1');
     const reset = vi.fn();
