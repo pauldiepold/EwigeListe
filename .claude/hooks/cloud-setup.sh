@@ -5,22 +5,40 @@
 [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] || exit 0
 cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
 
+# Das Cloud-Image startet mit Node 22. Die Version aus .nvmrc gilt für dieses Skript und die ganze Session.
+soll=$(cat .nvmrc 2> /dev/null | tr -dc '0-9.' | cut -d. -f1); soll=${soll:-24}
+if [ "$(node -p 'process.versions.node.split(".")[0]')" != "$soll" ]; then
+  if [ -x "/opt/node$soll/bin/node" ]; then
+    export PATH="/opt/node$soll/bin:$PATH"
+    [ -z "${CLAUDE_ENV_FILE:-}" ] || echo "export PATH=\"/opt/node$soll/bin:\$PATH\"" >> "$CLAUDE_ENV_FILE"
+  else
+    echo "cloud-setup: Node $soll fehlt im Image, es läuft $(node -v)."
+  fi
+fi
+
 SUDO=""; [ "$(id -u)" -eq 0 ] || SUDO="sudo"
-php_ok() { php -r 'exit(version_compare(PHP_VERSION, "8.4.0", ">=") ? 0 : 1);' 2> /dev/null; }
+php_ok() { php -r 'exit(version_compare(PHP_VERSION, "8.5.0", ">=") ? 0 : 1);' 2> /dev/null; }
 
 if ! php_ok; then
-  # Das Cloud-Image bringt PHP 8.3 mit, die Repos verlangen 8.4.
+  # Das Cloud-Image bringt PHP 8.3 mit, die Repos laufen mit 8.5. Quelle ist packages.sury.org, der Nachfolger
+  # von ppa:ondrej/php. Ein schon eingetragenes PPA muss weg: Sein geändertes Label lässt `apt-get update` scheitern.
   {
-    $SUDO add-apt-repository -y ppa:ondrej/php \
+    SCHLUESSEL=$(mktemp --suffix=.deb)
+    $SUDO rm -f /etc/apt/sources.list.d/*ondrej*php*
+    curl -fsSL -o "$SCHLUESSEL" https://packages.sury.org/debsuryorg-archive-keyring.deb \
+      && $SUDO dpkg -i "$SCHLUESSEL" \
+      && printf '%s\n' 'Types: deb' 'URIs: https://packages.sury.org/php/' "Suites: $(. /etc/os-release && echo "$VERSION_CODENAME")" \
+        'Components: main' 'Signed-By: /usr/share/keyrings/debsuryorg-archive-keyring.gpg' \
+        | $SUDO tee /etc/apt/sources.list.d/php.sources \
       && $SUDO apt-get update -qq \
-      && $SUDO apt-get install -y -qq php8.4-cli php8.4-mbstring php8.4-xml php8.4-curl php8.4-zip php8.4-sqlite3 php8.4-gd php8.4-intl php8.4-bcmath \
-      && $SUDO update-alternatives --set php /usr/bin/php8.4
+      && $SUDO apt-get install -y -qq php8.5-cli php8.5-mbstring php8.5-xml php8.5-curl php8.5-zip php8.5-sqlite3 php8.5-gd php8.5-intl php8.5-bcmath \
+      && $SUDO update-alternatives --set php /usr/bin/php8.5
   } > /tmp/cloud-setup-php.log 2>&1
 fi
 
 if ! php_ok; then
-  echo "cloud-setup: PHP 8.4 fehlt und ließ sich nicht installieren (Log: /tmp/cloud-setup-php.log)."
-  echo "Vermutlich blockt das Netzwerk der Umgebung ppa.launchpadcontent.net. PHP-Prüfungen laufen so nicht; das Paul melden."
+  echo "cloud-setup: PHP 8.5 fehlt und ließ sich nicht installieren (Log: /tmp/cloud-setup-php.log)."
+  echo "Vermutlich blockt das Netzwerk der Umgebung packages.sury.org. PHP-Prüfungen laufen so nicht; das Paul melden."
   exit 0
 fi
 

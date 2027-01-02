@@ -44,10 +44,10 @@ jobs:
 
             # In der SSH-Umgebung kann `php` nach einem Reset des Hosters eine alte Version sein (zuletzt 7.4).
             # Der Link gilt über den PATH auch für Composer und den Wayfinder-Aufruf im Build.
-            echo "=== PHP 8.4 ==="
-            [ -x /usr/bin/php84 ] || { echo "/usr/bin/php84 fehlt auf dem Server"; exit 1; }
+            echo "=== PHP 8.5 ==="
+            [ -x /usr/bin/php85 ] || { echo "/usr/bin/php85 fehlt auf dem Server"; exit 1; }
             mkdir -p "$HOME/bin"
-            ln -sfn /usr/bin/php84 "$HOME/bin/php"
+            ln -sfn /usr/bin/php85 "$HOME/bin/php"
             export PATH="$HOME/bin:$PATH"
             php -v
 
